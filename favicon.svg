@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c0a09"/>
+      <stop offset="100%" stop-color="#1c1917"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- Outer ring -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.3"/>
+  <circle cx="256" cy="256" r="200" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.15" stroke-dasharray="8,6"/>
+  <!-- Crosshair marks (spy/intel theme) -->
+  <line x1="256" y1="50" x2="256" y2="90" stroke="#f59e0b" stroke-width="2" opacity="0.4"/>
+  <line x1="256" y1="422" x2="256" y2="462" stroke="#f59e0b" stroke-width="2" opacity="0.4"/>
+  <line x1="50" y1="256" x2="90" y2="256" stroke="#f59e0b" stroke-width="2" opacity="0.4"/>
+  <line x1="422" y1="256" x2="462" y2="256" stroke="#f59e0b" stroke-width="2" opacity="0.4"/>
+  <!-- Central "A" for Anzio -->
+  <text x="256" y="290" text-anchor="middle" font-family="'Georgia','Times New Roman',serif" font-size="200" font-weight="bold" fill="url(#gold)" letter-spacing="-8">A</text>
+  <!-- Sea wave line under A -->
+  <path d="M130 340 Q170 320 210 340 Q250 360 290 340 Q330 320 370 340" fill="none" stroke="url(#sea)" stroke-width="4" opacity="0.6"/>
+  <path d="M150 358 Q185 342 220 358 Q255 374 290 358 Q325 342 360 358" fill="none" stroke="url(#sea)" stroke-width="2.5" opacity="0.35"/>
+  <!-- Small text: "OA" for Operazione Anzio -->
+  <text x="256" y="430" text-anchor="middle" font-family="'Courier New',monospace" font-size="28" fill="#78716c" letter-spacing="12" opacity="0.5">OPERAZIONE</text>
+  <!-- Dot accents -->
+  <circle cx="160" cy="158" r="4" fill="#f59e0b" opacity="0.3"/>
+  <circle cx="352" cy="158" r="4" fill="#f59e0b" opacity="0.3"/>
+  <circle cx="160" cy="360" r="4" fill="#22d3ee" opacity="0.3"/>
+  <circle cx="352" cy="360" r="4" fill="#22d3ee" opacity="0.3"/>
+</svg>

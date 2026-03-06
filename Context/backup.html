@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operazione Anzio • Missione 2026</title>
+  <meta name="description" content="Official mission dashboard for Operazione Anzio 2026. Classified.">
+  <meta name="theme-color" content="#0c0a09">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- OG Tags for WhatsApp sharing -->
+  <meta property="og:title" content="🕵️ Operazione Anzio • Missione 2026">
+  <meta property="og:description" content="Official mission dashboard. Access level: PUBLIC. 16 operativi. 10 nopți. 1 obiectiv: supraviețuirea.">
+  <meta property="og:type" content="website">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            anzio: {
+              night: '#0c0a09',
+              deep: '#1c1917',
+              warm: '#292524',
+              gold: '#f59e0b',
+              coral: '#f43f5e',
+              sea: '#22d3ee',
+              sky: '#38bdf8',
+              sand: '#fde68a',
+              olive: '#a3e635',
+              wine: '#a855f7',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'glow': 'glow 2s ease-in-out infinite alternate',
+            'slide-up': 'slideUp 0.6s ease-out',
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'shake': 'shake 0.5s ease-in-out',
+            'typewriter': 'typewriter 0.05s steps(1) forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            glow: {
+              '0%': { boxShadow: '0 0 5px rgba(245,158,11,0.3)' },
+              '100%': { boxShadow: '0 0 20px rgba(245,158,11,0.6)' },
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(30px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '25%': { transform: 'translateX(-5px)' },
+              '75%': { transform: 'translateX(5px)' },
+            },
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0c0a09;
+      color: #e7e5e4;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1c1917; }
+    ::-webkit-scrollbar-thumb { background: #44403c; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #57534e; }
+
+    /* Background grain texture */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Background gradient blobs */
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-blob-1 {
+      width: 600px; height: 600px;
+      background: #f59e0b;
+      top: -200px; right: -200px;
+    }
+
+    .bg-blob-2 {
+      width: 500px; height: 500px;
+      background: #22d3ee;
+      bottom: 20%; left: -150px;
+    }
+
+    .bg-blob-3 {
+      width: 400px; height: 400px;
+      background: #f43f5e;
+      bottom: -100px; right: 10%;
+    }
+
+    /* Glass card */
+    .glass-card {
+      background: rgba(28, 25, 23, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(245, 158, 11, 0.1);
+      border-radius: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.2), transparent 50%, rgba(34,211,238,0.1));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Stamp effect */
+    .classified-stamp {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.7rem;
+      color: #f43f5e;
+      border: 2px solid #f43f5e;
+      padding: 0.2rem 0.6rem;
+      transform: rotate(8deg);
+      opacity: 0.7;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* Section */
+    .section-container {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Countdown digits */
+    .countdown-digit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1;
+      background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @media (min-width: 640px) {
+      .countdown-digit { font-size: 4.5rem; }
+    }
+
+    /* Slider custom */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #292524;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.6);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Survival gauge */
+    .survival-gauge {
+      position: relative;
+      width: 180px;
+      height: 180px;
+    }
+
+    .survival-gauge svg {
+      transform: rotate(-90deg);
+    }
+
+    .survival-gauge .gauge-bg {
+      fill: none;
+      stroke: #292524;
+      stroke-width: 10;
+    }
+
+    .survival-gauge .gauge-fill {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s ease, stroke 0.5s;
+    }
+
+    .survival-gauge .gauge-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    /* Quiz option */
+    .quiz-option {
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid rgba(245, 158, 11, 0.15);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: rgba(41, 37, 36, 0.5);
+    }
+
+    .quiz-option:hover {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(41, 37, 36, 0.8);
+      transform: translateX(4px);
+    }
+
+    .quiz-option.correct {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .quiz-option.wrong {
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .quiz-option.disabled {
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      height: 4px;
+      background: #292524;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      background: linear-gradient(90deg, #f59e0b, #f97316);
+    }
+
+    /* Button base */
+    .btn-anzio {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #0c0a09;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(41, 37, 36, 0.8);
+      color: #d6d3d1;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(41, 37, 36, 1);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    /* Incident report typewriter */
+    .incident-line {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .incident-line.visible {
+      animation: slideUp 0.4s ease-out forwards;
+    }
+
+    /* Risk level badge */
+    .risk-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Intelligence stat card */
+    .intel-stat {
+      text-align: center;
+      padding: 1.25rem;
+      border-radius: 1rem;
+      background: rgba(41, 37, 36, 0.5);
+      border: 1px solid rgba(245, 158, 11, 0.08);
+    }
+
+    .intel-stat .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    /* Floating nav */
+    .floating-nav {
+      position: fixed;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 50;
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      .floating-nav { display: flex; }
+    }
+
+    .floating-nav a {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #44403c;
+      display: block;
+      margin: 0.5rem 0;
+      transition: all 0.3s;
+    }
+
+    .floating-nav a.active {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+      transform: scale(1.3);
+    }
+
+    .floating-nav a:hover {
+      background: #78716c;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(28, 25, 23, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fde68a;
+      padding: 0.75rem 1.5rem;
+      border-radius: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      z-index: 100;
+      transition: transform 0.4s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Section divider */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245,158,11,0.2), transparent);
+      margin: 0 auto;
+      max-width: 200px;
+    }
+
+    /* Italian quiz result levels */
+    .level-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: #292524;
+      overflow: hidden;
+    }
+
+    .level-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s ease;
+    }
+
+    /* Who is most likely card */
+    .likely-card {
+      background: rgba(41, 37, 36, 0.5);
+      border: 1px solid rgba(245, 158, 11, 0.1);
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      transition: all 0.3s;
+    }
+
+    .likely-card.animate {
+      animation: slideUp 0.4s ease-out forwards;
+    }
+
+    /* Waves at bottom of hero */
+    .hero-waves {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .hero-waves svg {
+      display: block;
+      width: 100%;
+      height: 60px;
+    }
+
+    /* Share button pulse */
+    @keyframes sharePulse {
+      0% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(245,158,11,0); }
+      100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+    }
+
+    .share-pulse {
+      animation: sharePulse 2s infinite;
+    }
+
+    /* Mobile-specific */
+    @media (max-width: 639px) {
+      .glass-card { border-radius: 1rem; }
+      .countdown-digit { font-size: 2.5rem; }
+    }
+
+    /* Smooth scroll */
+    html { scroll-behavior: smooth; }
+
+    /* Screen reader only */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    /* ── Guida Turistica ── */
+    .guide-cat-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .guide-cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(245, 158, 11, 0.12);
+      background: rgba(41, 37, 36, 0.5);
+      color: #a8a29e;
+      font-size: 0.78rem;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.25s;
+      white-space: nowrap;
+    }
+
+    .guide-cat-btn:hover {
+      border-color: var(--cat-color, #f59e0b);
+      color: var(--cat-color, #f59e0b);
+      background: rgba(41, 37, 36, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .guide-cat-btn.active {
+      border-color: var(--cat-color, #f59e0b);
+      color: var(--cat-color, #f59e0b);
+      background: rgba(41, 37, 36, 1);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.15);
+    }
+
+    .guide-cat-label {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .guide-cat-label { display: inline; }
+    }
+
+    .guide-activities-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .guide-activities-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Collapsible category groups */
+    .guide-category-group {
+      margin-bottom: 0.75rem;
+    }
+
+    .guide-group-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(41, 37, 36, 0.5);
+      border: 1px solid rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--cat-color, #f59e0b);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #e7e5e4;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .guide-group-toggle:hover {
+      background: rgba(41, 37, 36, 0.8);
+      border-color: rgba(245, 158, 11, 0.25);
+      transform: translateX(3px);
+    }
+
+    .guide-group-label {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .guide-group-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: #78716c;
+      background: rgba(28, 25, 23, 0.6);
+      padding: 0.15rem 0.5rem;
+      border-radius: 0.4rem;
+    }
+
+    .guide-group-arrow {
+      font-size: 0.75rem;
+      color: #78716c;
+      transition: transform 0.3s;
+      margin-left: 0.5rem;
+    }
+
+    .guide-group-desc {
+      font-size: 0.75rem;
+      color: #78716c;
+      margin: 0.3rem 0 0 1rem;
+      font-style: italic;
+    }
+
+    .guide-group-items {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      padding: 0.75rem 0 0 0;
+      max-height: 5000px;
+      overflow: hidden;
+      transition: max-height 0.5s ease, opacity 0.3s ease, padding 0.3s ease;
+      opacity: 1;
+    }
+
+    @media (min-width: 768px) {
+      .guide-group-items {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .guide-group-items {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .guide-activities-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .guide-group-items.collapsed {
+      max-height: 0;
+      opacity: 0;
+      padding: 0;
+    }
+
+    .guide-activity-card {
+      background: rgba(41, 37, 36, 0.4);
+      border: 1px solid rgba(245, 158, 11, 0.08);
+      border-left: 3px solid var(--card-accent, #f59e0b);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      transition: all 0.3s;
+      animation: guideCardIn 0.4s ease-out both;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+    }
+
+    .guide-activity-card:hover {
+      border-color: rgba(245, 158, 11, 0.2);
+      background: rgba(41, 37, 36, 0.7);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    @keyframes guideCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .guide-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.3rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .guide-card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #e7e5e4;
+      line-height: 1.25;
+    }
+
+    .guide-fav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+      padding: 0.1rem;
+    }
+
+    .guide-fav-btn:hover {
+      transform: scale(1.3);
+    }
+
+    .guide-fav-btn.active {
+      animation: favPop 0.3s ease-out;
+    }
+
+    @keyframes favPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.5); }
+      100% { transform: scale(1); }
+    }
+
+    .guide-card-desc {
+      font-size: 0.78rem;
+      color: #a8a29e;
+      line-height: 1.4;
+      margin-bottom: 0.4rem;
+      flex: 1;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+
+    .guide-card-tip {
+      font-size: 0.7rem;
+      color: #78716c;
+      background: rgba(28, 25, 23, 0.5);
+      border-radius: 0.4rem;
+      padding: 0.35rem 0.5rem;
+      margin-bottom: 0.5rem;
+      border-left: 2px solid rgba(245 158 11 / 0.2);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .guide-tip-label {
+      color: #f59e0b;
+      font-weight: 500;
+    }
+
+    .guide-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .guide-meta-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.3rem;
+      background: rgba(28, 25, 23, 0.6);
+      color: #78716c;
+      border: 1px solid rgba(68, 64, 60, 0.3);
+    }
+
+    .guide-meta-cat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      margin-left: auto;
+    }
+
+    .guide-random-card {
+      background: rgba(41, 37, 36, 0.6);
+      border: 1px solid var(--card-accent, #f59e0b);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.1);
+    }
+
+    /* ═══ CREW TABS ═══ */
+    .crew-tabs {
+      display: flex;
+      gap: 0.25rem;
+      background: rgba(28, 25, 23, 0.6);
+      border: 1px solid rgba(68, 64, 60, 0.3);
+      border-radius: 0.75rem;
+      padding: 0.25rem;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .crew-tab {
+      flex: 1;
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 0.6rem;
+      background: transparent;
+      color: #78716c;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .crew-tab:hover {
+      color: #d6d3d1;
+      background: rgba(41, 37, 36, 0.5);
+    }
+
+    .crew-tab.active {
+      color: #fde68a;
+      background: rgba(41, 37, 36, 0.8);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.1);
+    }
+
+    .crew-tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .crew-tab-content.active {
+      display: block;
+    }
+
+    .crew-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .crew-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (min-width: 1024px) {
+      .crew-grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .crew-card {
+      background: rgba(41, 37, 36, 0.4);
+      border: 1px solid rgba(245, 158, 11, 0.08);
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .crew-card:hover {
+      border-color: rgba(245, 158, 11, 0.2);
+      background: rgba(41, 37, 36, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .crew-emoji { font-size: 2rem; flex-shrink: 0; }
+    .crew-info { flex: 1; min-width: 0; }
+
+    .crew-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      color: #e7e5e4;
+      font-size: 1rem;
+    }
+
+    .crew-trait {
+      font-size: 0.78rem;
+      color: #a8a29e;
+      font-style: italic;
+    }
+
+    .crew-family {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: #78716c;
+      background: rgba(28, 25, 23, 0.6);
+      padding: 0.1rem 0.45rem;
+      border-radius: 0.3rem;
+      display: inline-block;
+      margin-top: 0.25rem;
+    }
+
+    .message-card {
+      background: rgba(41, 37, 36, 0.4);
+      border: 1px solid rgba(245, 158, 11, 0.08);
+      border-left: 3px solid var(--msg-accent, #f59e0b);
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      transition: all 0.3s;
+    }
+
+    .message-card:hover {
+      background: rgba(41, 37, 36, 0.7);
+      border-color: rgba(245, 158, 11, 0.2);
+    }
+
+    .questionnaire-cta-glow {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Weather day card — compact */
+    .weather-day {
+      background: rgba(41, 37, 36, 0.5);
+      border: 1px solid rgba(245, 158, 11, 0.08);
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.25rem;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .weather-day:hover {
+      border-color: rgba(245, 158, 11, 0.25);
+      background: rgba(41, 37, 36, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .weather-day.today {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.08);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.1);
+    }
+
+    .weather-icon { font-size: 1.3rem; margin-bottom: 0.1rem; }
+    .weather-temp { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.9rem; color: #fde68a; }
+    .weather-day-label { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; color: #78716c; margin-top: 0.1rem; }
+    .weather-wind { font-size: 0.58rem; color: #57534e; margin-top: 0.05rem; }
+
+    /* Family Map */
+    .family-map-container { padding: 1rem 0; }
+
+    .family-node {
+      background: rgba(41, 37, 36, 0.6);
+      border: 1px solid rgba(245, 158, 11, 0.15);
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .family-node-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .family-node-flag {
+      font-size: 1.5rem;
+    }
+
+    .family-node-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #e7e5e4;
+    }
+
+    .family-node-subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: #78716c;
+      margin-left: auto;
+      padding: 0.15rem 0.5rem;
+      background: rgba(28, 25, 23, 0.6);
+      border-radius: 0.3rem;
+    }
+
+    .family-members-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .family-member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 9999px;
+      background: rgba(28, 25, 23, 0.5);
+      border: 1px solid rgba(68, 64, 60, 0.3);
+      font-size: 0.82rem;
+      color: #d6d3d1;
+      transition: all 0.2s;
+    }
+
+    .family-member-chip:hover {
+      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(41, 37, 36, 0.8);
+    }
+
+    .family-member-chip .chip-emoji { font-size: 1rem; }
+    .family-member-chip .chip-role { font-size: 0.65rem; color: #78716c; margin-left: 0.15rem; }
+
+    .family-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25rem 0;
+      color: #44403c;
+      font-size: 0.75rem;
+    }
+
+    .family-connector-line {
+      width: 2px;
+      height: 1rem;
+      background: linear-gradient(180deg, rgba(245,158,11,0.3), rgba(245,158,11,0.05));
+      margin: 0 auto;
+    }
+
+    .cochiorca-branch {
+      border-left: 2px solid rgba(245, 158, 11, 0.2);
+      margin-left: 1rem;
+      padding-left: 1rem;
+    }
+
+    .family-link-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.2);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      text-align: center;
+      margin: 0.75rem 0;
+    }
+
+    /* ═══ MAIN SECTION TABS ═══ */
+    .main-tabs-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 10, 9, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.1);
+      padding: 0.5rem 0;
+    }
+
+    .main-tabs-scroll {
+      display: flex;
+      gap: 0.15rem;
+      overflow-x: auto;
+      padding: 0 1rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .main-tabs-scroll::-webkit-scrollbar { display: none; }
+
+    .main-tab-btn {
+      flex-shrink: 0;
+      padding: 0.5rem 0.85rem;
+      border: none;
+      border-radius: 0.6rem;
+      background: transparent;
+      color: #78716c;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .main-tab-btn:hover {
+      color: #d6d3d1;
+      background: rgba(41, 37, 36, 0.5);
+    }
+
+    .main-tab-btn.active {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.08);
+    }
+
+    .main-tab-panel {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .main-tab-panel.active {
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Background blobs -->
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+  <div class="bg-blob bg-blob-3"></div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast">📋 Copiat în clipboard!</div>
+
+  <!-- Floating navigation dots -->
+  <nav class="floating-nav flex-col" aria-label="Section navigation">
+    <a href="#hero" class="active" title="Countdown"></a>
+    <a href="#questionario-cta" title="Questionario"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('weather')" title="Meteo"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('crew')" title="Echipa"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('incident')" title="Incident"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('survival')" title="Survival"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('intel')" title="Intel"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('italian')" title="Italiană"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('likely')" title="Likely"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('guida')" title="Guida"></a>
+    <a href="javascript:void(0)" onclick="switchMainTab('ai')" title="AI"></a>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 1: HERO + COUNTDOWN                   -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <header id="hero" class="section-container relative min-h-screen flex flex-col items-center justify-center px-4 py-16 text-center overflow-hidden">
+    <!-- Top badge -->
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-anzio-warm/50 border border-anzio-gold/20 text-anzio-sand text-xs font-mono tracking-widest mb-6 animate-fade-in">
+      <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+      MISSIONE ATTIVA • CLASSIFICATO
+    </div>
+
+    <!-- Main title -->
+    <h1 class="font-display text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-3">
+      <span class="bg-gradient-to-r from-anzio-sand via-anzio-gold to-orange-500 bg-clip-text text-transparent">OPERAZIONE</span>
+      <br>
+      <span class="bg-gradient-to-r from-anzio-sea via-anzio-sky to-cyan-300 bg-clip-text text-transparent">ANZIO</span>
+    </h1>
+
+    <p class="font-mono text-stone-500 text-sm tracking-[0.3em] mb-2">17 – 27 IUNIE 2026</p>
+    <p class="text-stone-400 text-sm mb-10 max-w-md">📍 Anzio, Italia &bull; 🏖️ Casa pe plajă &bull; ☕ Mic dejun inclus &bull; 👥 16 operativi</p>
+
+    <!-- Countdown -->
+    <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-8">
+      <div class="flex flex-col items-center">
+        <span id="cd-days" class="countdown-digit">--</span>
+        <span class="font-mono text-xs text-stone-500 tracking-widest mt-1">ZILE</span>
+      </div>
+      <span class="text-anzio-gold text-3xl font-light opacity-30 self-start mt-2">:</span>
+      <div class="flex flex-col items-center">
+        <span id="cd-hours" class="countdown-digit">--</span>
+        <span class="font-mono text-xs text-stone-500 tracking-widest mt-1">ORE</span>
+      </div>
+      <span class="text-anzio-gold text-3xl font-light opacity-30 self-start mt-2">:</span>
+      <div class="flex flex-col items-center">
+        <span id="cd-minutes" class="countdown-digit">--</span>
+        <span class="font-mono text-xs text-stone-500 tracking-widest mt-1">MIN</span>
+      </div>
+      <span class="text-anzio-gold text-3xl font-light opacity-30 self-start mt-2">:</span>
+      <div class="flex flex-col items-center">
+        <span id="cd-seconds" class="countdown-digit">--</span>
+        <span class="font-mono text-xs text-stone-500 tracking-widest mt-1">SEC</span>
+      </div>
+    </div>
+
+    <!-- Daily tip -->
+    <div id="daily-tip" class="glass-card px-6 py-4 max-w-lg text-sm text-stone-300 animate-float">
+      <span class="text-anzio-gold font-mono text-xs tracking-wider">💡 PREPARATION TIP</span>
+      <p id="tip-text" class="mt-1.5 italic" style="transition: opacity 0.3s ease;">"Crește toleranța la espresso. Minim 5 pe zi."</p>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-stone-600 text-xs font-mono animate-pulse-slow">
+      <span>SCROLL</span>
+      <svg width="16" height="24" viewBox="0 0 16 24" fill="none" class="opacity-50">
+        <path d="M8 4V20M8 20L2 14M8 20L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Wave divider -->
+    <div class="hero-waves">
+      <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+        <path d="M0,40 C480,80 960,0 1440,40 L1440,60 L0,60 Z" fill="#0c0a09"/>
+      </svg>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- QUESTIONNAIRE CTA                             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="questionario-cta" class="section-container px-4 py-16 max-w-3xl mx-auto">
+      <div class="glass-card p-6 sm:p-10 text-center relative overflow-hidden">
+        <div class="questionnaire-cta-glow" style="top: -60px; right: -60px;"></div>
+        <div class="questionnaire-cta-glow" style="bottom: -60px; left: -60px;"></div>
+        <div class="classified-stamp">PRIORITÀ</div>
+        <span class="font-mono text-xs text-anzio-gold tracking-[0.3em]">🕵️ MISSIONE PRIORITARIA</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold mt-3 mb-2 bg-gradient-to-r from-anzio-gold via-orange-400 to-anzio-coral bg-clip-text text-transparent">
+          Questionario Segreto
+        </h2>
+        <p class="text-stone-400 text-sm mb-6 max-w-md mx-auto">
+          Completează chestionarul personal pentru a personaliza vacanța perfectă.<br>
+          <span class="text-stone-500 text-xs">🕒 ~3 minute • 7 secțiuni • Trilingual RO/EN/IT</span>
+        </p>
+        <a href="questionario.html" class="btn-anzio btn-primary text-base inline-block px-8 py-3" style="text-decoration: none;">
+          📝 Completează Acum
+        </a>
+        <p class="mt-4 text-stone-600 text-xs font-mono">Ogni risposta conta per la missione perfetta</p>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- MAIN SECTION TABS BAR                         -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="main-tabs-bar" id="main-tabs-bar">
+      <div class="main-tabs-scroll">
+        <button class="main-tab-btn active" onclick="switchMainTab('weather')" data-main-tab="weather">☀️ Meteo</button>
+        <button class="main-tab-btn" onclick="switchMainTab('crew')" data-main-tab="crew">👥 Echipa</button>
+        <button class="main-tab-btn" onclick="switchMainTab('incident')" data-main-tab="incident">⚠️ Incident</button>
+        <button class="main-tab-btn" onclick="switchMainTab('survival')" data-main-tab="survival">🏥 Survival</button>
+        <button class="main-tab-btn" onclick="switchMainTab('intel')" data-main-tab="intel">🕵️ Intel</button>
+        <button class="main-tab-btn" onclick="switchMainTab('italian')" data-main-tab="italian">🇮🇹 Italiană</button>
+        <button class="main-tab-btn" onclick="switchMainTab('likely')" data-main-tab="likely">🎰 Likely</button>
+        <button class="main-tab-btn" onclick="switchMainTab('guida')" data-main-tab="guida">🗺️ Guida</button>
+        <button class="main-tab-btn" onclick="switchMainTab('ai')" data-main-tab="ai">🤖 AI</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- WEATHER FORECAST + DAILY FUN                  -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="weather" class="section-container main-tab-panel active px-4 py-20 max-w-4xl mx-auto" data-main-tab="weather">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-anzio-sky tracking-[0.3em]">METEO</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-anzio-sky via-anzio-sea to-cyan-300 bg-clip-text text-transparent">
+          ☀️ Prognoza Meteo Anzio
+        </h2>
+        <p class="text-stone-500 text-sm mt-2">17 – 27 iunie 2026 • Prognoza tipică pentru luna iunie la Anzio</p>
+      </div>
+
+      <div class="glass-card p-5 sm:p-8">
+        <div class="classified-stamp">METEO</div>
+
+        <!-- Weather summary -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="intel-stat">
+            <div class="stat-value text-anzio-gold">28°</div>
+            <div class="text-xs text-stone-500 mt-1 font-mono">MEDIE / MEDIA</div>
+          </div>
+          <div class="intel-stat">
+            <div class="stat-value text-anzio-sea">25°</div>
+            <div class="text-xs text-stone-500 mt-1 font-mono">MARE / ACQUA</div>
+          </div>
+          <div class="intel-stat">
+            <div class="stat-value text-anzio-coral">11h</div>
+            <div class="text-xs text-stone-500 mt-1 font-mono">SOARE / SOLE</div>
+          </div>
+          <div class="intel-stat">
+            <div class="stat-value text-anzio-olive">5%</div>
+            <div class="text-xs text-stone-500 mt-1 font-mono">PLOAIE / PIOGGIA</div>
+          </div>
+        </div>
+
+        <!-- Daily forecast cards -->
+        <div id="weather-days" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-11 gap-1.5 mb-6">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Daily fun activity suggestion -->
+        <div class="bg-anzio-night/50 rounded-xl p-4 border border-stone-800/50">
+          <div class="font-mono text-xs text-anzio-gold tracking-wider mb-3">🎲 ACTIVITATEA ZILEI / ATTIVITÀ DEL GIORNO</div>
+          <div id="daily-fun" class="text-sm text-stone-300">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="h-px bg-stone-800 my-5"></div>
+
+        <button class="btn-anzio btn-secondary" onclick="refreshDailyFun()">
+          🎲 Altă Activitate / Altra Attività
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- CREW & INFO TABS                              -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="crew" class="section-container main-tab-panel px-4 py-20 max-w-4xl mx-auto" data-main-tab="crew">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-anzio-sea tracking-[0.3em]">SQUADRA</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-anzio-sea via-anzio-sky to-cyan-300 bg-clip-text text-transparent">
+          👥 Echipa Anzio 2026
+        </h2>
+        <p class="text-stone-500 text-sm mt-2">17 suflete curajoase. 10 zile. Infinite posibilități de haos organizat.</p>
+      </div>
+
+      <div class="glass-card p-5 sm:p-8">
+        <!-- Tabs -->
+        <div class="crew-tabs">
+          <button class="crew-tab active" onclick="switchCrewTab('team')" data-tab="team">👥 Echipa</button>
+          <button class="crew-tab" onclick="switchCrewTab('map')" data-tab="map">🗺️ Harta</button>
+          <button class="crew-tab" onclick="switchCrewTab('fun')" data-tab="fun">😂 Fun Zone</button>
+          <button class="crew-tab" onclick="switchCrewTab('motivation')" data-tab="motivation">🔥 Motivație</button>
+        </div>
+
+        <!-- Tab: Echipa -->
+        <div id="tab-team" class="crew-tab-content active">
+          <div id="crew-grid" class="crew-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Tab: Family Map -->
+        <div id="tab-map" class="crew-tab-content">
+          <div id="family-map" class="family-map-container">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Tab: Fun Zone -->
+        <div id="tab-fun" class="crew-tab-content">
+          <div id="fun-messages">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Tab: Motivație -->
+        <div id="tab-motivation" class="crew-tab-content">
+          <div id="motivation-messages">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 2: INCIDENT GENERATOR                 -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="incident" class="section-container main-tab-panel px-4 py-20 max-w-2xl mx-auto" data-main-tab="incident">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-anzio-coral tracking-[0.3em]">SECTION 01</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-anzio-coral to-orange-400 bg-clip-text text-transparent">
+          ⚠️ Incident Generator
+        </h2>
+        <p class="text-stone-500 text-sm mt-2">Generează rapoarte de incident pentru vacanța din Anzio</p>
+      </div>
+
+      <div class="glass-card p-6 sm:p-8 relative overflow-hidden">
+        <div class="classified-stamp">CLASSIFICATO</div>
+
+        <div class="font-mono text-xs text-stone-600 mb-4 tracking-wider">
+          ANZIO INCIDENT REPORT &bull; REF: <span id="incident-ref">ANZ-2026-0001</span>
+        </div>
+
+        <div class="h-px bg-stone-800 mb-5"></div>
+
+        <!-- Incident content -->
+        <div id="incident-content" class="space-y-4 min-h-[200px]">
+          <div class="incident-line visible">
+            <span class="font-mono text-xs text-stone-600">PERSOANA:</span>
+            <p id="inc-person" class="text-lg font-display font-semibold text-stone-200 mt-0.5">— Apasă butonul —</p>
+          </div>
+          <div class="incident-line visible">
+            <span class="font-mono text-xs text-stone-600">LOCAȚIA:</span>
+            <p id="inc-location" class="text-stone-300 mt-0.5">—</p>
+          </div>
+          <div class="incident-line visible">
+            <span class="font-mono text-xs text-stone-600">EVENIMENT:</span>
+            <p id="inc-event" class="text-stone-300 mt-0.5">—</p>
+          </div>
+          <div class="incident-line visible">
+            <span class="font-mono text-xs text-stone-600">REZULTAT:</span>
+            <p id="inc-outcome" class="text-stone-300 italic mt-0.5">—</p>
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center gap-3">
+          <span class="font-mono text-xs text-stone-600">NIVEL RISC:</span>
+          <span id="inc-risk" class="risk-badge bg-stone-800 text-stone-400">— —</span>
+        </div>
+
+        <div class="h-px bg-stone-800 my-5"></div>
+
+        <div class="flex flex-wrap gap-3">
+          <button id="btn-incident" class="btn-anzio btn-primary" onclick="generateIncident()">
+            🎲 Generate Incident
+          </button>
+          <button class="btn-anzio btn-secondary" onclick="shareIncident()">
+            📋 Copy for WhatsApp
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 3: SURVIVAL CALCULATOR                -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="survival" class="section-container main-tab-panel px-4 py-20 max-w-2xl mx-auto" data-main-tab="survival">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-emerald-400 tracking-[0.3em]">SECTION 02</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-emerald-400 to-anzio-sea bg-clip-text text-transparent">
+          🏥 Survival Probability
+        </h2>
+        <p class="text-stone-500 text-sm mt-2">Calculează-ți șansele de supraviețuire la Anzio</p>
+      </div>
+
+      <div class="glass-card p-6 sm:p-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 items-start">
+          <!-- Sliders -->
+          <div class="space-y-5">
+            <!-- Wine -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-stone-300">🍷 Vino per day</span>
+                <span id="val-wine" class="font-mono text-anzio-gold text-sm font-bold">3</span>
+              </div>
+              <input type="range" id="slider-wine" min="0" max="10" value="3" oninput="updateSurvival()">
+            </div>
+
+            <!-- Espresso -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-stone-300">☕ Espresso per day</span>
+                <span id="val-espresso" class="font-mono text-anzio-gold text-sm font-bold">5</span>
+              </div>
+              <input type="range" id="slider-espresso" min="0" max="15" value="5" oninput="updateSurvival()">
+            </div>
+
+            <!-- Sleep -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-stone-300">🌙 Ore de somn</span>
+                <span id="val-sleep" class="font-mono text-anzio-gold text-sm font-bold">5</span>
+              </div>
+              <input type="range" id="slider-sleep" min="0" max="12" value="5" oninput="updateSurvival()">
+            </div>
+
+            <!-- Sea -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-stone-300">🌊 Ore în mare</span>
+                <span id="val-sea" class="font-mono text-anzio-gold text-sm font-bold">4</span>
+              </div>
+              <input type="range" id="slider-sea" min="0" max="12" value="4" oninput="updateSurvival()">
+            </div>
+
+            <!-- Pasta -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-stone-300">🍝 Porții de pasta/zi</span>
+                <span id="val-pasta" class="font-mono text-anzio-gold text-sm font-bold">3</span>
+              </div>
+              <input type="range" id="slider-pasta" min="0" max="8" value="3" oninput="updateSurvival()">
+            </div>
+          </div>
+
+          <!-- Gauge + Status -->
+          <div class="flex flex-col items-center mt-6 sm:mt-0">
+            <div class="survival-gauge mb-4">
+              <svg width="180" height="180" viewBox="0 0 180 180">
+                <circle class="gauge-bg" cx="90" cy="90" r="76"/>
+                <circle id="gauge-circle" class="gauge-fill" cx="90" cy="90" r="76"
+                  stroke="#22c55e"
+                  stroke-dasharray="477.5"
+                  stroke-dashoffset="238"/>
+              </svg>
+              <div class="gauge-text">
+                <div id="survival-pct" class="font-mono text-4xl font-bold text-emerald-400">50%</div>
+                <div class="font-mono text-xs text-stone-500 mt-0.5">SURVIVAL</div>
+              </div>
+            </div>
+
+            <!-- Status warnings -->
+            <div id="survival-warnings" class="w-full space-y-2 text-sm">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="h-px bg-stone-800 my-5"></div>
+
+        <button class="btn-anzio btn-secondary" onclick="shareSurvival()">
+          📋 Share Survival Report
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 4: INTELLIGENCE DASHBOARD             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="intel" class="section-container main-tab-panel px-4 py-20 max-w-3xl mx-auto" data-main-tab="intel">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-anzio-wine tracking-[0.3em]">SECTION 03</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-anzio-wine to-purple-300 bg-clip-text text-transparent">
+          🕵️ Intelligence Agency
+        </h2>
+        <p class="text-stone-500 text-sm mt-2">Agenția de Informații Soiman — Briefing de Misiune Clasificat</p>
+      </div>
+
+      <div class="glass-card p-6 sm:p-8 relative">
+        <div class="classified-stamp">TOP SECRET</div>
+
+        <div class="font-mono text-xs text-stone-600 mb-1 tracking-wider">SIA BRIEFING • MISIUNE: ANZIO 2026</div>
+        <div class="font-mono text-xs text-stone-700 mb-5">NIVEL ACCES: OMEGA • CLEARANCE: ESPRESSO-7</div>
+
+        <!-- Stats grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="intel-stat">
+            <div class="stat-value text-anzio-gold" id="intel-operatives">16</div>
+            <div class="text-xs text-stone-500 mt-1 font-mono">OPERATIVI</div>
+          </div>
+          <div class="intel-stat">
+            <div class="stat-value text-anzio-sea" id="intel-espresso">384</div>
+            <div class="text-xs text-stone-500 mt-1 font-mono">ESPRESSO ☕</div>
+          </div>
+          <div class="intel-stat">
+            <div class="stat-value text-anzio-coral" id="intel-wine">CRITICAL</div>
+            <div class="text-xs text-stone-500 mt-1 font-mono">WINE LEVEL 🍷</div>
+          </div>
+          <div class="intel-stat">
+            <div class="stat-value text-anzio-olive" id="intel-pasta">∞</div>
+            <div class="text-xs text-stone-500 mt-1 font-mono">PASTA KG 🍝</div>
+          </div>
+        </div>
+
+        <!-- Risk assessment -->
+        <div class="bg-anzio-night/50 rounded-xl p-4 mb-6 border border-stone-800/50">
+          <div class="font-mono text-xs text-anzio-coral tracking-wider mb-3">⚠️ EVALUARE PRIMARĂ A RISCURILOR</div>
+          <ul id="intel-risks" class="space-y-2 text-sm text-stone-400">
+            <li class="flex items-start gap-2"><span class="text-anzio-coral">▸</span> Dezbateri filosofice nocturne pe terasă (probabilitate: 99.7%)</li>
+            <li class="flex items-start gap-2"><span class="text-anzio-coral">▸</span> Încredere excesivă în abilitățile de italiană (probabilitate: 94.2%)</li>
+            <li class="flex items-start gap-2"><span class="text-anzio-coral">▸</span> Comenzi necontrolate de paste după miezul nopții (probabilitate: 87.5%)</li>
+            <li class="flex items-start gap-2"><span class="text-anzio-coral">▸</span> Întreruperea aprovizionării cu espresso la barul local (probabilitate: 62.1%)</li>
+            <li class="flex items-start gap-2"><span class="text-anzio-coral">▸</span> Declarație spontană de relocare după ziua 3 (probabilitate: 78.9%)</li>
+          </ul>
+        </div>
+
+        <!-- Intel report output -->
+        <div id="intel-report" class="bg-anzio-night/50 rounded-xl p-4 mb-6 border border-stone-800/50 hidden">
+          <div class="font-mono text-xs text-anzio-wine tracking-wider mb-3">📊 RAPORT GENERAT</div>
+          <div id="intel-report-content" class="text-sm text-stone-400 space-y-2 font-mono"></div>
+        </div>
+
+        <!-- Suspect profile -->
+        <div id="suspect-profile" class="bg-anzio-night/50 rounded-xl p-4 mb-6 border border-stone-800/50 hidden">
+          <div class="font-mono text-xs text-anzio-sea tracking-wider mb-3">🕵️ PROFIL SUSPECT</div>
+          <div id="suspect-content" class="text-sm text-stone-400 space-y-1"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button class="btn-anzio btn-primary" onclick="generateIntelReport()">📊 Generează Raport</button>
+          <button class="btn-anzio btn-secondary" onclick="generateSuspect()">🕵️ Generează Suspect</button>
+          <button class="btn-anzio btn-secondary" onclick="shareIntelReport()">📋 Distribuie Briefing</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 5: ITALIAN LEVEL DETECTOR             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="italian" class="section-container main-tab-panel px-4 py-20 max-w-2xl mx-auto" data-main-tab="italian">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-green-400 tracking-[0.3em]">SECTION 04</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-green-400 via-white to-anzio-coral bg-clip-text text-transparent">
+          🇮🇹 Italian Level Detector
+        </h2>
+        <p class="text-stone-500 text-sm mt-2">Cât de pregătit ești să comanzi un espresso la Anzio?</p>
+      </div>
+
+      <div class="glass-card p-6 sm:p-8">
+        <!-- Quiz area -->
+        <div id="quiz-area">
+          <!-- Progress -->
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs text-stone-500">QUESTION <span id="quiz-current">1</span>/<span id="quiz-total">10</span></span>
+            <span id="quiz-score-display" class="font-mono text-xs text-anzio-gold">SCORE: 0</span>
+          </div>
+          <div class="progress-track mb-6">
+            <div id="quiz-progress" class="progress-fill" style="width: 10%"></div>
+          </div>
+
+          <!-- Question -->
+          <h3 id="quiz-question" class="font-display text-xl font-semibold mb-5 text-stone-200">
+            Ce înseamnă "andiamo"?
+          </h3>
+
+          <!-- Options -->
+          <div id="quiz-options" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Results (hidden initially) -->
+        <div id="quiz-results" class="hidden text-center">
+          <div class="text-6xl mb-4" id="quiz-result-emoji">🤌</div>
+          <h3 id="quiz-result-level" class="font-display text-2xl font-bold text-anzio-gold mb-2">TOURIST ADVANCED</h3>
+          <p id="quiz-result-desc" class="text-stone-400 text-sm mb-6 max-w-sm mx-auto"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-left max-w-sm mx-auto">
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-stone-400">Confidence</span>
+                <span id="quiz-confidence" class="font-mono text-anzio-gold">97%</span>
+              </div>
+              <div class="level-bar">
+                <div id="quiz-conf-bar" class="level-fill bg-anzio-gold" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-stone-400">Comprehension</span>
+                <span id="quiz-comprehension" class="font-mono text-anzio-sea">23%</span>
+              </div>
+              <div class="level-bar">
+                <div id="quiz-comp-bar" class="level-fill bg-anzio-sea" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="quiz-fun-verdict" class="glass-card p-4 text-sm text-stone-300 italic mb-6 max-w-sm mx-auto"></div>
+
+          <div class="flex flex-wrap gap-3 justify-center">
+            <button class="btn-anzio btn-primary" onclick="resetQuiz()">🔄 Retake Test</button>
+            <button class="btn-anzio btn-secondary" onclick="shareQuizResult()">📋 Share Result</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 6: WHO IS MOST LIKELY TO              -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="likely" class="section-container main-tab-panel px-4 py-20 max-w-2xl mx-auto" data-main-tab="likely" style="min-height: 85vh;">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-anzio-sky tracking-[0.3em]">SECTION 05</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-anzio-sky to-anzio-sea bg-clip-text text-transparent">
+          🎰 Who Is Most Likely To...
+        </h2>
+        <p class="text-stone-500 text-sm mt-2">Predicții bazate pe algoritmi foarte avansați (random)</p>
+      </div>
+
+      <div class="glass-card p-6 sm:p-8">
+        <div id="likely-cards" class="space-y-3 mb-6">
+          <!-- Populated by JS -->
+          <div class="text-center text-stone-600 font-mono text-sm py-8">
+            Apasă butonul pentru predicții 🎲
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button class="btn-anzio btn-primary" onclick="generateLikely()">
+            🎲 Generate Predictions
+          </button>
+          <button class="btn-anzio btn-secondary" onclick="shareLikely()">
+            📋 Share Predictions
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 6.5: GUIDA TURISTICA                  -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="guida" class="section-container main-tab-panel px-4 py-20 max-w-5xl mx-auto" data-main-tab="guida">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-orange-300 tracking-[0.3em]">SECTION 05.5</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-orange-300 via-anzio-gold to-green-400 bg-clip-text text-transparent">
+          🗺️ Guida Turistica Anzio
+        </h2>
+        <p class="text-stone-500 text-sm mt-2 max-w-lg mx-auto">Ghid turistic / Tourist Guide / Guida Turistica — cu activități pentru toți, de la <em>rilassante</em> la <em>completamente pazzo</em></p>
+      </div>
+
+      <!-- Random tip banner -->
+      <div class="glass-card px-5 py-3 mb-6 text-center animate-float">
+        <span class="font-mono text-xs text-anzio-gold tracking-wider">🎒 TRAVEL TIP</span>
+        <p id="guide-random-tip" class="mt-1 text-sm text-stone-400 italic">"Regula #1 in Italia: dacă gesticulezi suficient, TOATĂ lumea te înțelege."</p>
+      </div>
+
+      <div class="glass-card p-5 sm:p-8 relative overflow-hidden">
+        <div class="classified-stamp">GUIDA</div>
+
+        <!-- Category filter buttons -->
+        <div class="mb-3">
+          <span class="font-mono text-xs text-stone-600 tracking-wider">FILTRA PER CATEGORIA:</span>
+        </div>
+        <div id="guide-categories" class="guide-cat-container mb-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Category description -->
+        <div id="guide-cat-desc" class="text-sm text-stone-500 italic mb-5 min-h-[1.5rem]">
+          Tutte le avventure. Alege-ți destinul. Scegli il tuo destino.
+        </div>
+
+        <!-- Action buttons top -->
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button class="btn-anzio btn-primary text-sm" onclick="getRandomActivity()">
+            🎲 Random Pick
+          </button>
+          <button class="btn-anzio btn-secondary text-sm" onclick="shuffleGuide()">
+            🔀 Shuffle
+          </button>
+          <button class="btn-anzio btn-secondary text-sm" onclick="shareGuideActivity()">
+            📋 Share Random
+          </button>
+        </div>
+
+        <!-- Random pick result (hidden) -->
+        <div id="guide-random-pick" class="mb-6 hidden"></div>
+
+        <!-- Activities grid -->
+        <div id="guide-activities" class="guide-activities-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Questionnaire CTA moved to dedicated section -->
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 7: ANZIO AI                           -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section id="ai" class="section-container main-tab-panel px-4 py-20 max-w-2xl mx-auto" data-main-tab="ai" style="min-height: 85vh;">
+      <div class="text-center mb-8">
+        <span class="font-mono text-xs text-anzio-gold tracking-[0.3em]">SECTION 07</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-anzio-gold via-orange-400 to-anzio-coral bg-clip-text text-transparent">
+          🤖 Ask the Anzio AI
+        </h2>
+        <p class="text-stone-500 text-sm mt-2">Inteligență Artificială Avansată, alimentată cu limoncello</p>
+      </div>
+
+      <div class="glass-card p-6 sm:p-8">
+        <div class="mb-4">
+          <label class="font-mono text-xs text-stone-500 tracking-wider block mb-2">ÎNTREBAREA TA:</label>
+          <div class="flex gap-3">
+            <input type="text" id="ai-input" placeholder="Mergem la Roma mâine?"
+              class="flex-1 bg-anzio-night/60 border border-stone-700 rounded-xl px-4 py-3 text-stone-200 placeholder-stone-600 focus:outline-none focus:border-anzio-gold/50 font-body transition-colors"
+              onkeydown="if(event.key==='Enter')askAnzioAI()">
+            <button class="btn-anzio btn-primary" onclick="askAnzioAI()">Ask</button>
+          </div>
+        </div>
+
+        <!-- Quick questions -->
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button class="text-xs px-3 py-1.5 rounded-full bg-anzio-warm/50 text-stone-400 border border-stone-700 hover:border-anzio-gold/30 hover:text-stone-300 transition-colors" onclick="quickAI(this)">Mergem la Roma?</button>
+          <button class="text-xs px-3 py-1.5 rounded-full bg-anzio-warm/50 text-stone-400 border border-stone-700 hover:border-anzio-gold/30 hover:text-stone-300 transition-colors" onclick="quickAI(this)">Paste sau vin?</button>
+          <button class="text-xs px-3 py-1.5 rounded-full bg-anzio-warm/50 text-stone-400 border border-stone-700 hover:border-anzio-gold/30 hover:text-stone-300 transition-colors" onclick="quickAI(this)">Cum e vremea?</button>
+          <button class="text-xs px-3 py-1.5 rounded-full bg-anzio-warm/50 text-stone-400 border border-stone-700 hover:border-anzio-gold/30 hover:text-stone-300 transition-colors" onclick="quickAI(this)">Cine plătește?</button>
+          <button class="text-xs px-3 py-1.5 rounded-full bg-anzio-warm/50 text-stone-400 border border-stone-700 hover:border-anzio-gold/30 hover:text-stone-300 transition-colors" onclick="quickAI(this)">7 espresso sunt prea multe?</button>
+          <button class="text-xs px-3 py-1.5 rounded-full bg-anzio-warm/50 text-stone-400 border border-stone-700 hover:border-anzio-gold/30 hover:text-stone-300 transition-colors" onclick="quickAI(this)">Cât gelato pe zi?</button>
+          <button class="text-xs px-3 py-1.5 rounded-full bg-anzio-warm/50 text-stone-400 border border-stone-700 hover:border-anzio-gold/30 hover:text-stone-300 transition-colors" onclick="quickAI(this)">Cum e plaja?</button>
+        </div>
+
+        <!-- AI Response -->
+        <div id="ai-response" class="bg-anzio-night/50 rounded-xl p-5 border border-stone-800/50 hidden">
+          <div class="font-mono text-xs text-anzio-gold tracking-wider mb-2">🤖 RĂSPUNS ANZIO AI</div>
+          <div class="font-mono text-xs text-stone-600 mb-3" id="ai-processing">Procesare cu rețele neurale alimentate cu limoncello...</div>
+          <p id="ai-answer" class="text-stone-300 text-sm leading-relaxed"></p>
+          <p id="ai-disclaimer" class="text-stone-600 text-xs font-mono mt-3 italic"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- FOOTER                                        -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <footer class="section-container text-center py-12 px-4">
+      <div class="section-divider mb-8"></div>
+      <p class="font-mono text-xs text-stone-500 tracking-wider">
+        OPERAZIONE ANZIO &bull; MISSIONE 2026 &bull; CLASSIFICATO
+      </p>
+      <p class="text-stone-400 text-xs mt-2">
+        Powered by ☕ espresso & 🍷 vino &bull; Built with 🤌 by The Soimans Intelligence Agency
+      </p>
+      <p class="text-stone-500 text-xs mt-1 font-mono">
+        v1.0.0 &bull; anzio.lioran.org
+      </p>
+    </footer>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

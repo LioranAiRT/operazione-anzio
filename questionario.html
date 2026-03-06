@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Questionario Segreto • Operazione Anzio 2026</title>
+  <meta name="description" content="Chestionar clasificat. Răspunde sincer... sau nu. Noi oricum aflăm.">
+  <meta name="theme-color" content="#0c0a09">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <meta property="og:title" content="🕵️ Questionario Segreto • Operazione Anzio 2026">
+  <meta property="og:description" content="Chestionar personalizat pentru misiunea Anzio. Ogni risposta conta. Fiecare răspuns contează.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            anzio: {
+              night: '#0c0a09',
+              deep: '#1c1917',
+              warm: '#292524',
+              gold: '#f59e0b',
+              coral: '#f43f5e',
+              sea: '#22d3ee',
+              sky: '#38bdf8',
+              sand: '#fde68a',
+              olive: '#a3e635',
+              wine: '#a855f7',
+            }
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0c0a09;
+      color: #e7e5e4;
+      min-height: 100vh;
+    }
+
+    .q-hero {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      background: linear-gradient(180deg, rgba(245,158,11,0.06) 0%, transparent 100%);
+    }
+
+    .q-container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 1rem 4rem;
+    }
+
+    /* Person selector */
+    .person-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 0.6rem;
+      margin: 1.5rem 0;
+    }
+
+    .person-btn {
+      background: rgba(41,37,36,0.5);
+      border: 1px solid rgba(245,158,11,0.08);
+      border-radius: 0.75rem;
+      padding: 0.75rem 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      color: #a8a29e;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.85rem;
+    }
+
+    .person-btn:hover {
+      background: rgba(41,37,36,0.8);
+      border-color: rgba(245,158,11,0.3);
+      color: #e7e5e4;
+      transform: translateY(-2px);
+    }
+
+    .person-btn.selected {
+      background: rgba(245,158,11,0.1);
+      border-color: #f59e0b;
+      color: #f59e0b;
+      box-shadow: 0 0 15px rgba(245,158,11,0.15);
+    }
+
+    .person-btn .person-emoji {
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Question sections */
+    .q-section {
+      margin: 2rem 0;
+      animation: qFadeIn 0.5s ease-out;
+    }
+
+    .q-section-header {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #f59e0b;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .q-section-desc {
+      font-size: 0.78rem;
+      color: #78716c;
+      font-style: italic;
+      margin-bottom: 1rem;
+    }
+
+    .q-card {
+      background: rgba(41,37,36,0.4);
+      border: 1px solid rgba(245,158,11,0.06);
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s;
+    }
+
+    .q-card:hover {
+      border-color: rgba(245,158,11,0.15);
+      background: rgba(41,37,36,0.6);
+    }
+
+    .q-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #d6d3d1;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .q-sublabel {
+      font-size: 0.72rem;
+      color: #78716c;
+      display: block;
+      margin-top: 0.15rem;
+      font-style: italic;
+    }
+
+    /* Multi-select option buttons */
+    .q-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .q-opt {
+      background: rgba(28,25,23,0.6);
+      border: 1px solid rgba(245,158,11,0.06);
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: #a8a29e;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .q-opt:hover {
+      background: rgba(41,37,36,0.8);
+      color: #e7e5e4;
+    }
+
+    .q-opt.selected {
+      background: rgba(245,158,11,0.12);
+      border-color: #f59e0b;
+      color: #f59e0b;
+    }
+
+    .q-opt-single.selected {
+      background: rgba(245,158,11,0.12);
+      border-color: #f59e0b;
+      color: #f59e0b;
+    }
+
+    /* Slider */
+    .q-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .q-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(28,25,23,0.8);
+      outline: none;
+    }
+
+    .q-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f59e0b;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(245,158,11,0.4);
+    }
+
+    .q-slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #f59e0b;
+      min-width: 3rem;
+      text-align: center;
+    }
+
+    /* Text input */
+    .q-text {
+      width: 100%;
+      background: rgba(28,25,23,0.6);
+      border: 1px solid rgba(245,158,11,0.08);
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.85rem;
+      color: #e7e5e4;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .q-text:focus {
+      border-color: rgba(245,158,11,0.4);
+    }
+
+    .q-text::placeholder {
+      color: #57534e;
+    }
+
+    /* Submit button */
+    .q-submit {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      margin-top: 2rem;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #1c1917;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .q-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(245,158,11,0.3);
+    }
+
+    .q-submit:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Progress bar */
+    .q-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #f59e0b, #22d3ee);
+      transition: width 0.5s ease;
+      z-index: 100;
+    }
+
+    /* Toast */
+    .q-toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(41,37,36,0.95);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 1rem;
+      padding: 1rem 1.5rem;
+      font-size: 0.9rem;
+      color: #e7e5e4;
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .q-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Disclaimer pill */
+    .q-disclaimer {
+      background: rgba(244,63,94,0.06);
+      border: 1px solid rgba(244,63,94,0.15);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      color: #78716c;
+      margin-top: 1.5rem;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .q-back-link {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: #78716c;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .q-back-link:hover {
+      color: #f59e0b;
+    }
+
+    .q-personal-msg {
+      background: rgba(245,158,11,0.04);
+      border-left: 3px solid #f59e0b;
+      border-radius: 0 0.75rem 0.75rem 0;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: #a8a29e;
+      animation: qFadeIn 0.5s ease-out;
+    }
+
+    @keyframes qFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    .q-success {
+      text-align: center;
+      padding: 3rem 1rem;
+      animation: qFadeIn 0.5s ease-out;
+    }
+
+    .q-success-emoji {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+
+<body class="bg-anzio-night">
+
+<div class="q-progress" id="progressBar" style="width: 0%"></div>
+
+<!-- ─── STEP 1: Select person ─── -->
+<div id="step-select" class="q-hero">
+  <div class="q-container">
+    <p class="font-mono text-xs text-stone-600 tracking-widest mb-2">OPERAZIONE ANZIO • CLASSIFICATO</p>
+    <h1 class="font-display text-3xl font-bold text-stone-100 mb-2">
+      🕵️ Questionario Segreto
+    </h1>
+    <p class="text-stone-500 text-sm mb-1">
+      Chestionar personal pentru misiunea din Anzio.
+    </p>
+    <p class="text-stone-600 text-xs font-mono mb-4">
+      Ogni risposta conta. Fiecare răspuns contează. Every answer matters.
+    </p>
+
+    <div class="text-left mt-8">
+      <h2 class="font-display text-lg font-semibold text-stone-300 mb-1">
+        Chi sei? / Cine ești? / Who are you?
+      </h2>
+      <p class="text-xs text-stone-600 font-mono mb-4">
+        Alege-ți identitatea. Scegli con cura. Dacă nu te regăsești, ai probleme mai mari decât vacanța.
+      </p>
+
+      <div class="person-grid" id="personGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── STEP 2: Questionnaire ─── -->
+<div id="step-questions" class="hidden">
+  <div class="q-hero" style="padding-bottom: 1rem;">
+    <div class="q-container">
+      <p class="font-mono text-xs text-stone-600 tracking-widest mb-2">DOSSIER PERSONAL</p>
+      <h1 class="font-display text-2xl font-bold text-stone-100 mb-1" id="qPersonTitle"></h1>
+      <p class="text-stone-500 text-sm" id="qPersonSub"></p>
+    </div>
+  </div>
+
+  <div class="q-container">
+    <div id="qPersonalMsg" class="q-personal-msg"></div>
+    <form id="questionForm" onsubmit="submitQuestionnaire(event)">
+      
+      <!-- Section: Morning / Dimineața -->
+      <div class="q-section">
+        <div class="q-section-header">☀️ La Mattina / Dimineața</div>
+        <p class="q-section-desc">Come ti svegli? Cum te trezești? (spoiler: probabil prost)</p>
+
+        <div class="q-card">
+          <label class="q-label">
+            🕐 La ce oră te trezești în vacanță?
+            <span class="q-sublabel">A che ora ti svegli? / What time do you wake up?</span>
+          </label>
+          <div class="q-options" data-field="wake_time" data-type="single">
+            <button type="button" class="q-opt" data-val="6-7">6-7 🌅 Nebunie</button>
+            <button type="button" class="q-opt" data-val="8-9">8-9 ☕ Normal</button>
+            <button type="button" class="q-opt" data-val="10-11">10-11 😴 Realist</button>
+            <button type="button" class="q-opt" data-val="12+">12+ 💀 Vampiro</button>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            ☕ Ce bei dimineața?
+            <span class="q-sublabel">Cosa bevi la mattina? / What's your morning drink?</span>
+          </label>
+          <div class="q-options" data-field="morning_drink" data-type="single">
+            <button type="button" class="q-opt" data-val="espresso">☕ Espresso (italian adevărat)</button>
+            <button type="button" class="q-opt" data-val="cappuccino">🥛 Cappuccino</button>
+            <button type="button" class="q-opt" data-val="ceai">🫖 Ceai / Tè</button>
+            <button type="button" class="q-opt" data-val="suc">🧃 Succo / Suc</button>
+            <button type="button" class="q-opt" data-val="apa">💧 Apă (sănătos dar plictisitor)</button>
+            <button type="button" class="q-opt" data-val="nimic">🚫 Nimic (cine ești?!)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Food / Mâncare -->
+      <div class="q-section">
+        <div class="q-section-header">🍝 Mangiare / Mâncare</div>
+        <p class="q-section-desc">Suntem în Italia. This is serious business. Siamo in Italia, amici.</p>
+
+        <div class="q-card">
+          <label class="q-label">
+            🍕 Ce tip de mâncare preferi?
+            <span class="q-sublabel">Che cibo preferisci? Poți alege mai multe / Select multiple</span>
+          </label>
+          <div class="q-options" data-field="food_pref" data-type="multi">
+            <button type="button" class="q-opt" data-val="pizza">🍕 Pizza (classico)</button>
+            <button type="button" class="q-opt" data-val="pasta">🍝 Pasta (sempre)</button>
+            <button type="button" class="q-opt" data-val="seafood">🦐 Pesce / Fructe de mare</button>
+            <button type="button" class="q-opt" data-val="carne">🥩 Carne / Meat</button>
+            <button type="button" class="q-opt" data-val="gelato">🍦 Gelato (da, e mâncare)</button>
+            <button type="button" class="q-opt" data-val="salata">🥗 Insalata (sigur ești ok?)</button>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            🌶️ Cât de aventuros ești cu mâncarea?
+            <span class="q-sublabel">Quanto sei avventuroso? / How adventurous with food?</span>
+          </label>
+          <div class="q-options" data-field="food_adventure" data-type="single">
+            <button type="button" class="q-opt" data-val="safe">🐣 Numai ce știu</button>
+            <button type="button" class="q-opt" data-val="curious">🤔 Încerc dacă arată bine</button>
+            <button type="button" class="q-opt" data-val="yolo">🔥 Bag orice, YOLO</button>
+            <button type="button" class="q-opt" data-val="chef">👨‍🍳 Sunt expert în bucătăria italiană</button>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            🚫 Ai vreun regim alimentar special?
+            <span class="q-sublabel">Hai allergie? / Any dietary restrictions?</span>
+          </label>
+          <div class="q-options" data-field="food_restrict" data-type="multi">
+            <button type="button" class="q-opt" data-val="none">✅ Mănânc tot (the best kind)</button>
+            <button type="button" class="q-opt" data-val="vegetarian">🥬 Vegetarian</button>
+            <button type="button" class="q-opt" data-val="no-lactose">🥛❌ Fără lactoză</button>
+            <button type="button" class="q-opt" data-val="no-gluten">🌾❌ Fără gluten</button>
+            <button type="button" class="q-opt" data-val="other-allergy">⚠️ Altă alergie</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Drinks / Băuturi -->
+      <div class="q-section">
+        <div class="q-section-header">🥂 Bevande / Băuturi</div>
+        <p class="q-section-desc">No judgment. Solo curiosità. Nu judecăm. Doar curiozitate.</p>
+
+        <div class="q-card">
+          <label class="q-label">
+            🍷 Care-i băutura ta?
+            <span class="q-sublabel">Qual è la tua bevanda? / What's your drink? (multiple ok)</span>
+          </label>
+          <div class="q-options" data-field="drink_pref" data-type="multi">
+            <button type="button" class="q-opt" data-val="vino">🍷 Vino / Vin</button>
+            <button type="button" class="q-opt" data-val="birra">🍺 Birra / Bere</button>
+            <button type="button" class="q-opt" data-val="cocktail">🍹 Cocktail</button>
+            <button type="button" class="q-opt" data-val="spritz">🧡 Aperol Spritz (obligatoriu în Italia)</button>
+            <button type="button" class="q-opt" data-val="suc">🧃 Succo / Suc</button>
+            <button type="button" class="q-opt" data-val="apa">💧 Apă plată/minerală</button>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            🍻 Nivelul de alcool tolerat (scala sinceră):
+            <span class="q-sublabel">Livello di tolleranza alcol / Alcohol tolerance (be honest, nu te crede nimeni oricum)</span>
+          </label>
+          <div class="q-slider-wrap">
+            <span style="font-size: 1.2rem">🥛</span>
+            <input type="range" class="q-slider" id="alcoholLevel" min="0" max="5" value="2"
+                   oninput="updateSliderLabel(this, 'alcoholLabel')">
+            <span style="font-size: 1.2rem">🥴</span>
+          </div>
+          <div class="q-slider-val" id="alcoholLabel" style="margin-top: 0.5rem">2/5 — Social drinker</div>
+        </div>
+      </div>
+
+      <!-- Section: Activities / Activități -->  
+      <div class="q-section">
+        <div class="q-section-header">🏖️ Attività / Activități</div>
+        <p class="q-section-desc">Ce vrei să faci la mare? Cosa vuoi fare? What's your vibe?</p>
+
+        <div class="q-card">
+          <label class="q-label">
+            ⭐ Ce tip de activități preferi?
+            <span class="q-sublabel">Che tipo di attività preferisci? / Alege toate care ți se potrivesc</span>
+          </label>
+          <div class="q-options" data-field="activity_pref" data-type="multi">
+            <button type="button" class="q-opt" data-val="plaja">🏖️ Plajă / Spiaggia (orizontal)</button>
+            <button type="button" class="q-opt" data-val="vizite">🏛️ Vizite / Visite culturali</button>
+            <button type="button" class="q-opt" data-val="aventura">🧗 Aventuri / Avventura</button>
+            <button type="button" class="q-opt" data-val="shopping">🛍️ Shopping</button>
+            <button type="button" class="q-opt" data-val="food-tour">🍽️ Food tours</button>
+            <button type="button" class="q-opt" data-val="nightlife">🌙 Seara / Vita notturna</button>
+            <button type="button" class="q-opt" data-val="relax">🧘 Relaxare totală (zero efort)</button>
+            <button type="button" class="q-opt" data-val="sport">⚽ Sport / Activitate fizică</button>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            🚶 Cât ești dispus să mergi pe jos pe zi?
+            <span class="q-sublabel">Quanto cammini al giorno? / How much walking?</span>
+          </label>
+          <div class="q-options" data-field="walking" data-type="single">
+            <button type="button" class="q-opt" data-val="minimal">🦥 Minim. De la prosop la apă.</button>
+            <button type="button" class="q-opt" data-val="moderate">🚶 2-3 km, chill</button>
+            <button type="button" class="q-opt" data-val="active">🏃 5-10 km, sunt în formă</button>
+            <button type="button" class="q-opt" data-val="marathon">🏋️ No limits (te doare piciorul, nu?)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Games / Jocuri -->
+      <div class="q-section">
+        <div class="q-section-header">🎲 Giochi / Jocuri</div>
+        <p class="q-section-desc">Seara vine, trebui să ne distrăm. La sera arriva, dobbiamo divertirci!</p>
+
+        <div class="q-card">
+          <label class="q-label">
+            🎯 Ce jocuri îți plac?
+            <span class="q-sublabel">Che giochi ti piacciono? / What games do you enjoy? (multiple)</span>
+          </label>
+          <div class="q-options" data-field="games" data-type="multi">
+            <button type="button" class="q-opt" data-val="carti">🃏 Cărți / Carte</button>
+            <button type="button" class="q-opt" data-val="board">🎲 Board games / Giochi da tavolo</button>
+            <button type="button" class="q-opt" data-val="trivia">🧠 Trivia / Quiz</button>
+            <button type="button" class="q-opt" data-val="party">🎉 Party games (charade, mime)</button>
+            <button type="button" class="q-opt" data-val="outdoor">🏐 Jocuri de exterior / Giochi all'aperto</button>
+            <button type="button" class="q-opt" data-val="video">🎮 Video games</button>
+            <button type="button" class="q-opt" data-val="drinking">🍻 Drinking games (18+ only!)</button>
+            <button type="button" class="q-opt" data-val="nope">😴 Nu mă interesează (party pooper alert)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Social / Social -->
+      <div class="q-section">
+        <div class="q-section-header">🤝 Social / Sociale</div>
+        <p class="q-section-desc">Cum funcționezi în grup? Come funzioni nel gruppo? Tell us everything.</p>
+
+        <div class="q-card">
+          <label class="q-label">
+            😤 Ce te enervează cel mai mult în vacanță?
+            <span class="q-sublabel">Cosa ti dà fastidio? / Pet peeves / Alege max 2</span>
+          </label>
+          <div class="q-options" data-field="pet_peeves" data-type="multi">
+            <button type="button" class="q-opt" data-val="noise-early">🔊 Gălăgie dimineața devreme</button>
+            <button type="button" class="q-opt" data-val="late-people">⏰ Oamenii care întârzie</button>
+            <button type="button" class="q-opt" data-val="no-plan">🤷 Lipsa de plan</button>
+            <button type="button" class="q-opt" data-val="too-much-plan">📋 Prea mult plan</button>
+            <button type="button" class="q-opt" data-val="nothing">😎 Nimic, sunt zen</button>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            🏝️ Vacanța ideală pentru tine e:
+            <span class="q-sublabel">La tua vacanza ideale è... / Your ideal vacation is...</span>
+          </label>
+          <div class="q-options" data-field="vacation_style" data-type="single">
+            <button type="button" class="q-opt" data-val="planned">📋 100% planificată, oră cu oră</button>
+            <button type="button" class="q-opt" data-val="mixed">⚖️ Mix: plan + spontan</button>
+            <button type="button" class="q-opt" data-val="spontan">🎲 Zero plan, mergem unde ne duce vântul</button>
+            <button type="button" class="q-opt" data-val="hammock">🏝️ Eu, un hamac, fin.</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Vibe Check -->
+      <div class="q-section">
+        <div class="q-section-header">✨ Vibe Check Finale</div>
+        <p class="q-section-desc">Ultima secțiune. L'ultima sezione. Onestă și puțin nebună.</p>
+
+        <div class="q-card">
+          <label class="q-label">
+            🎵 Ce muzică asculți? (pentru playlist-ul comun)
+            <span class="q-sublabel">Che musica ascolti? / Scrie un artist sau gen</span>
+          </label>
+          <input type="text" class="q-text" data-field="music" placeholder="e.g. Smiley, Måneskin, Carla's Dreams, reggaeton..." maxlength="100">
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            🙏 Un lucru pe care TREBUIE să-l faci in Anzio:
+            <span class="q-sublabel">Una cosa che DEVI fare ad Anzio / One must-do thing</span>
+          </label>
+          <input type="text" class="q-text" data-field="must_do" placeholder="e.g. să mănânc cel mai bun gelato din lume..." maxlength="200">
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            ⚠️ Ce NU vrei sub nicio formă să faci?
+            <span class="q-sublabel">Cosa NON vuoi assolutamente fare? / What's your hard NO?</span>
+          </label>
+          <input type="text" class="q-text" data-field="hard_no" placeholder="e.g. nu mă trezi înainte de 9, nu merg la muzee..." maxlength="200">
+        </div>
+
+        <div class="q-card">
+          <label class="q-label">
+            🤫 Un secret mic despre tine (opțional, dar funny):
+            <span class="q-sublabel">Un piccolo segreto / A small secret (or lie, we don't judge)</span>
+          </label>
+          <input type="text" class="q-text" data-field="secret" placeholder="e.g. nu știu să înot dar pretind ca știu..." maxlength="200">
+        </div>
+      </div>
+
+      <button type="submit" class="q-submit" id="submitBtn">
+        📨 INVIA / TRIMITE DOSSIER-UL
+      </button>
+
+      <div class="q-disclaimer">
+        ⚠️ <strong>DISCLAIMER MOLTO IMPORTANTE:</strong> Răspunsurile tale vor fi folosite exclusiv pentru a-ți face vacanța mai mișto.
+        Niciun răspuns nu va fi folosit împotriva ta. Probabil. Le risposte saranno usate solo per divertimento. Forse.
+        <br>🕵️ <em>— Departamentul de Intelligence, Operazione Anzio</em>
+      </div>
+
+      <div style="text-align: center">
+        <a href="index.html" class="q-back-link">← Înapoi la Dashboard / Torna alla Dashboard</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ─── STEP 3: Success ─── -->
+<div id="step-success" class="hidden">
+  <div class="q-success">
+    <div class="q-container">
+      <div class="q-success-emoji">🎉</div>
+      <h2 class="font-display text-2xl font-bold text-stone-100 mb-2">Missione Completa!</h2>
+      <p class="text-stone-400 mb-1">Dossier-ul tău a fost trimis cu succes.</p>
+      <p class="text-stone-500 text-sm">Il tuo dossier è stato inviato. Your file is now classified.</p>
+      <p class="text-stone-600 text-xs font-mono mt-4">
+        Datele tale vor fi procesate de AI-ul nostru italian care e mereu în pauza de cafea.
+      </p>
+
+      <div style="text-align: center; margin-top: 2rem;">
+        <a href="index.html" class="q-submit" style="display: inline-block; width: auto; padding: 0.75rem 2rem; font-size: 0.9rem; text-decoration: none;">
+          ← Torna alla Base / Înapoi la Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="q-toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  QUESTIONARIO SEGRETO — Logic
+// ═══════════════════════════════════════════════════════════
+
+const OPERATIVES = [
+  { name: 'Paul', emoji: '☕', family: 'Soiman', msg: 'Salut, Il Professore! Tu ai organizat tot, dar acum trebuie să răspunzi și tu. Onestamente, pentru o dată. 😏' },
+  { name: 'Roxana', emoji: '🌺', family: 'Soiman', msg: 'Ciao Roxana! The Elegant Planner. Spune-ne preferințele tale — promitem că nu îți dăm camera cea mai mică. Probabil.' },
+  { name: 'Adela', emoji: '🌟', family: 'Soiman', msg: 'Hey Adela! La Disciplined Star — spune-ne ce vrei să faci în Anzio! 🌟' },
+  { name: 'Cezar', emoji: '⚔️', family: 'Soiman', msg: 'Ciao Cezar! Il Piccolo Gladiatore — ești pregătit pentru aventuri italiene? Spune-ne tot! ⚔️' },
+  { name: 'Ionuț', emoji: '🔨', family: 'Beta', msg: 'Ionuț! Il Costruttore! Lasă ciocanul acasă și spune-ne ce vrei de la vacanță. Disclaimer: nu construim nimic acolo. 🔨' },
+  { name: 'Cristina', emoji: '👑', family: 'Beta', msg: 'Hello Cristina! La Regina from UK! Spune-ne preferințele tale regale pentru Anzio. 👑' },
+  { name: 'Lidia', emoji: '🦋', family: 'Cochiorca', msg: 'Lidia! La Libertina! Free spirit-ul nostru. Spune-ne ce vrea sufletul tău liber in Italia. 🦋' },
+  { name: 'Cornel', emoji: '🔧', family: 'Duma', msg: 'Cornel! Il Meccanico! Spune-ne preferințele tale — promitem că nu trebuie să repari nimic în vacanță. Poate. 🔧' },
+  { name: 'Anamaria', emoji: '🏡', family: 'Duma', msg: 'Anamaria! La Mamma Suprema! În sfârșit o vacanță unde nu trebuie să gătești (sperăm). Spune-ne ce vrei! 🏡' },
+  { name: 'Antonia', emoji: '🔥', family: 'Duma', msg: 'Antonia! La Ribelle! Adolescența + Italia = combinație periculoasă. Spune-ne planurile tale (cele legale). 🔥' },
+  { name: 'Amir', emoji: '🚀', family: 'Duma', msg: 'Amir! L\'Avventuriero! Anzio te așteaptă cu aventuri! Spune-ne ce vrei să explorezi! 🚀' },
+  { name: 'Aida', emoji: '🗣️', family: 'Duma', msg: 'Aida! La Chiacchierona! Știm că ai multe de spus — acum e momentul! Scrie tot! 🗣️' },
+  { name: 'Daniel', emoji: '🇮🇹', family: 'Cochiorca', msg: 'Daniel! L\'Italiano Vero! Tu ești acasă practic. Spune-ne secretele tale locale, Cripto King! 🇮🇹' },
+  { name: 'Angi', emoji: '💃', family: 'Cochiorca', msg: 'Angi! La Fashionista! Spune-ne preferințele tale — shopping-ul e deja în plan, obvio. 💃' },
+  { name: 'Madalin', emoji: '🏗️', family: 'Cochiorca', msg: 'Madalin! The Silent Builder! Vorbim noi pentru tine de obicei, dar acum e rândul tău. Scrie! 🏗️' },
+  { name: 'Paula', emoji: '🌸', family: 'Cochiorca', msg: 'Paula! The Peaceful Soul! Spune-ne ce te face fericită în vacanță — promitem liniște. Uneori. 🌸' },
+];
+
+// Google Apps Script Web App URL for Sheets integration
+const SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzPzs3LQXBC-CkyzM3mdhEmV6FTWaBfyo-B1WAX4sIuTfaKCbiV2-mZGC1RcmS3wGxH/exec';
+
+let selectedPerson = null;
+let formData = {};
+
+// ─── Init ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderPersonGrid();
+  initOptionButtons();
+});
+
+function renderPersonGrid() {
+  const grid = document.getElementById('personGrid');
+  // Exclude Medeea (baby, 1 year old)
+  const eligible = OPERATIVES.filter(p => p.name !== 'Medeea');
+  
+  grid.innerHTML = eligible.map(p => `
+    <button type="button" class="person-btn" data-name="${p.name}" onclick="selectPerson('${p.name}')">
+      <span class="person-emoji">${p.emoji}</span>
+      ${p.name}
+    </button>
+  `).join('');
+}
+
+function selectPerson(name) {
+  selectedPerson = OPERATIVES.find(p => p.name === name);
+  if (!selectedPerson) return;
+
+  // Update buttons
+  document.querySelectorAll('.person-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.name === name);
+  });
+
+  // Show questionnaire
+  setTimeout(() => {
+    document.getElementById('step-select').classList.add('hidden');
+    document.getElementById('step-questions').classList.remove('hidden');
+
+    // Set personal header
+    document.getElementById('qPersonTitle').textContent = `${selectedPerson.emoji} ${selectedPerson.name}`;
+    document.getElementById('qPersonSub').textContent = `Famiglia ${selectedPerson.family} • Dossier #${String(Math.floor(Math.random() * 9000) + 1000).padStart(4, '0')}`;
+    document.getElementById('qPersonalMsg').innerHTML = selectedPerson.msg;
+
+    // Reset form data
+    formData = { person: name, family: selectedPerson.family };
+    document.querySelectorAll('.q-opt').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.q-text').forEach(t => { t.value = ''; });
+    document.getElementById('alcoholLevel').value = 2;
+    updateSliderLabel(document.getElementById('alcoholLevel'), 'alcoholLabel');
+
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 300);
+}
+
+function initOptionButtons() {
+  document.addEventListener('click', (e) => {
+    const opt = e.target.closest('.q-opt');
+    if (!opt) return;
+
+    e.preventDefault();
+    const container = opt.closest('.q-options');
+    const type = container.dataset.type;
+    const field = container.dataset.field;
+    const val = opt.dataset.val;
+
+    if (type === 'single') {
+      container.querySelectorAll('.q-opt').forEach(b => b.classList.remove('selected'));
+      opt.classList.add('selected');
+      formData[field] = val;
+    } else {
+      opt.classList.toggle('selected');
+      const selected = [...container.querySelectorAll('.q-opt.selected')].map(b => b.dataset.val);
+      formData[field] = selected;
+    }
+
+    updateProgress();
+  });
+}
+
+const ALCOHOL_LABELS = [
+  '0/5 — Zero alcool (respect! 🙏)',
+  '1/5 — Un pahar și gata',
+  '2/5 — Social drinker',
+  '3/5 — La dolce vita! 🍷',
+  '4/5 — Party animal 🎉',
+  '5/5 — Profesionist. Atenție! 🥴'
+];
+
+function updateSliderLabel(slider, labelId) {
+  const label = document.getElementById(labelId);
+  label.textContent = ALCOHOL_LABELS[parseInt(slider.value)];
+  formData.alcohol_level = parseInt(slider.value);
+  updateProgress();
+}
+
+function updateProgress() {
+  const totalFields = 12; // approximate number of question groups
+  let answered = 0;
+  
+  const fields = ['wake_time', 'morning_drink', 'food_pref', 'food_adventure', 'food_restrict',
+    'drink_pref', 'activity_pref', 'walking', 'games', 'pet_peeves', 'vacation_style'];
+  
+  fields.forEach(f => {
+    if (formData[f] && (typeof formData[f] === 'string' || (Array.isArray(formData[f]) && formData[f].length > 0))) {
+      answered++;
+    }
+  });
+
+  // Check text fields
+  document.querySelectorAll('.q-text').forEach(t => {
+    if (t.value.trim()) answered += 0.25;
+  });
+
+  const pct = Math.min(100, Math.round((answered / totalFields) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+async function submitQuestionnaire(e) {
+  e.preventDefault();
+
+  // Collect text fields
+  document.querySelectorAll('.q-text').forEach(input => {
+    const field = input.dataset.field;
+    if (input.value.trim()) {
+      formData[field] = input.value.trim();
+    }
+  });
+
+  // Add alcohol level
+  formData.alcohol_level = parseInt(document.getElementById('alcoholLevel').value);
+  formData.timestamp = new Date().toISOString();
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Se trimite... / Invio in corso...';
+
+  try {
+    // Try to send to Google Sheets
+    if (SHEETS_WEBHOOK_URL) {
+      await fetch(SHEETS_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+    }
+
+    // Also save locally
+    const stored = JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}');
+    stored[formData.person] = formData;
+    localStorage.setItem('anzio_questionnaire', JSON.stringify(stored));
+
+    // Show success
+    document.getElementById('step-questions').classList.add('hidden');
+    document.getElementById('step-success').classList.remove('hidden');
+    document.getElementById('progressBar').style.width = '100%';
+
+    showToast(`Grazie ${selectedPerson.name}! Dossier-ul tău a fost clasificat! 🕵️`);
+  } catch (err) {
+    // Save locally as fallback
+    const stored = JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}');
+    stored[formData.person] = formData;
+    localStorage.setItem('anzio_questionnaire', JSON.stringify(stored));
+
+    document.getElementById('step-questions').classList.add('hidden');
+    document.getElementById('step-success').classList.remove('hidden');
+    document.getElementById('progressBar').style.width = '100%';
+
+    showToast(`Salvat local! Dossier-ul lui ${selectedPerson.name} e în siguranță. 📁`);
+  }
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+}
+</script>
+
+</body>
+</html>
