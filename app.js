@@ -14,7 +14,7 @@ const PEOPLE = [
   { name: 'Adela', emoji: '🌟', trait: 'The Disciplined Star', country: '🇷🇴', family: 'Soiman', age: '10-15' },
   { name: 'Cezar', emoji: '⚔️', trait: 'Il Piccolo Gladiatore', country: '🇷🇴', family: 'Soiman', age: '10-15' },
   // Fam. Beta
-  { name: 'Ionuț', emoji: '�', trait: 'Il Re dei Hustle / Self-Made King', country: '🇬🇧', family: 'Beta', age: '30-35' },
+  { name: 'Ionuț', emoji: '💼', trait: 'Il Re dei Hustle / Self-Made King', country: '🇬🇧', family: 'Beta', age: '30-35' },
   { name: 'Cristina', emoji: '👑', trait: 'British Connection / La Regina', country: '🇬🇧', family: 'Beta', age: '30-35' },
   { name: 'Medeea', emoji: '👶', trait: 'La Principessa (1 an)', country: '🇬🇧', family: 'Beta', age: '1' },
   { name: 'Lidia', emoji: '🦋', trait: 'La Libertina / Free Spirit', country: '🇬🇧', family: 'Cochiorca — Lidia', age: '20-25' },
@@ -27,10 +27,10 @@ const PEOPLE = [
   // Riki — iubitul Antoniei (agent independent, nu e în familia Duma)
   { name: 'Riki', emoji: '⚡', trait: 'Il Coraggioso / Tânărul Dârz', country: '🇷🇴', family: 'Iubitul Antoniei', age: '16-20' },
   // Fam. Cochiorca — Dani & Angi
-  { name: 'Daniel', emoji: '🇮🇹', trait: 'Italiano Vero / Cripto King', country: '🇮🇹', family: 'Cochiorca — Dani & Angi', age: '30-35' },
+  { name: 'Daniel', emoji: '💎', trait: 'Italiano Vero / Cripto King', country: '🇮🇹', family: 'Cochiorca — Dani & Angi', age: '30-35' },
   { name: 'Angi', emoji: '💃', trait: 'La Fashionista Ribelle', country: '🇮🇹', family: 'Cochiorca — Dani & Angi', age: '30-35' },
   // Fam. Cochiorca — Madalin & Paula
-  { name: 'Madalin', emoji: '🏗️', trait: 'The Silent Builder', country: '�🇹', family: 'Cochiorca — Madalin & Paula', age: '30-35' },
+  { name: 'Madalin', emoji: '🏗️', trait: 'The Silent Builder', country: '🇮🇹', family: 'Cochiorca — Madalin & Paula', age: '30-35' },
   { name: 'Paula', emoji: '🌸', trait: 'The Peaceful Soul', country: '🇮🇹', family: 'Cochiorca — Madalin & Paula', age: '35-40' },
 ];
 
@@ -4563,7 +4563,6 @@ function renderCrewGrid() {
           <div class="crew-info">
             <div class="crew-name">${p.country} ${p.name}</div>
             <div class="crew-trait">${p.trait}</div>
-            <span class="crew-family">${p.age} ani</span>
           </div>
         </div>`;
     });
