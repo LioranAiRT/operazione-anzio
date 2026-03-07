@@ -1739,291 +1739,46 @@ function saveNotesData(notes) {
   localStorage.setItem('anzio_notes', JSON.stringify(notes));
 }
 
-// ── USER IDENTIFICATION — NARRATIVE QUIZ ──
+// ── USER IDENTIFICATION — NAME LIST + SESSION CONFIRM ──
 
-// Profile data for identification (age from BNR/Excel — NEVER displayed on site)
-const AGENT_PROFILES = [
-  { name: 'Paul',      sex: 'M', ageGroup: 'adult',       initial: 'P' },
-  { name: 'Roxana',    sex: 'F', ageGroup: 'adult',       initial: 'R' },
-  { name: 'Adela',     sex: 'F', ageGroup: 'young_teen',  initial: 'A' },
-  { name: 'Cezar',     sex: 'M', ageGroup: 'child',       initial: 'C' },
-  { name: 'Ionuț',     sex: 'M', ageGroup: 'adult',       initial: 'I' },
-  { name: 'Cristina',  sex: 'F', ageGroup: 'adult',       initial: 'C' },
-  { name: 'Medeea',    sex: 'F', ageGroup: 'baby',        initial: 'M' },
-  { name: 'Lidia',     sex: 'F', ageGroup: 'young_adult', initial: 'L' },
-  { name: 'Cornel',    sex: 'M', ageGroup: 'mature',      initial: 'C' },
-  { name: 'Anamaria',  sex: 'F', ageGroup: 'mature',      initial: 'A' },
-  { name: 'Antonia',   sex: 'F', ageGroup: 'older_teen',  initial: 'A' },
-  { name: 'Amir',      sex: 'M', ageGroup: 'child',       initial: 'A' },
-  { name: 'Aida',      sex: 'F', ageGroup: 'child',       initial: 'A' },
-  { name: 'Daniel',    sex: 'M', ageGroup: 'adult',       initial: 'D' },
-  { name: 'Angi',      sex: 'F', ageGroup: 'adult',       initial: 'A' },
-  { name: 'Madalin',   sex: 'M', ageGroup: 'adult',       initial: 'M' },
-  { name: 'Paula',     sex: 'F', ageGroup: 'adult',       initial: 'P' },
+// Funny confirmation messages (rotated randomly)
+const CONFIRM_GREETINGS = [
+  'Agenția noastră te-a detectat!',
+  'Bine ai revenit, agente!',
+  'Ciao! Te-am recunoscut!',
+  'Benvenuto/a înapoi!',
+  'Aha, tu erai! Ne-am dat seama.',
+  'Sistemul SIA te-a identificat!',
+  'Fișa ta e deschisă deja.',
+  'Ei, cine a venit! Well well well...',
+  'Radar-ul Anzio te-a prins!',
+  'Te-am așteptat, agente.',
 ];
 
-// 3 narrative story variants, each with 7 questions
-// type: 'sex' | 'age' | 'initial' | 'dummy'
-// For sex/age/initial, each option has a 'value' used in identification
-const ID_STORIES = [
-  // ══════════════ STORY 1: L'AGENTE SEGRETO ══════════════
-  {
-    title: "L'AGENTE SEGRETO",
-    intro: "Ai fost recrutat(ă) de <em>The Soimans Intelligence Agency</em> pentru o misiune top-secret la Anzio. Plicul e sigilat. Ceasul ticăie. Ești pregătit(ă)?",
-    questions: [
-      {
-        type: 'dummy',
-        text: 'Te trezești într-o cameră de hotel în Anzio. Un plic sigilat te așteaptă pe noptieră. Ce faci?',
-        options: [
-          { text: '📩 Deschid plicul imediat — curiozitatea mă omoară', value: null },
-          { text: '🏖️ Îl ignor și ies direct la plajă', value: null },
-          { text: '🔍 Verific camera pentru camere ascunse', value: null },
-          { text: '☕ Comand un espresso și apoi citesc plicul', value: null },
-        ]
-      },
-      {
-        type: 'sex',
-        text: 'Ți se oferă uniforma de agent. Ce model alegi?',
-        options: [
-          { text: '🤵 Costum James Bond — eleganță la superlativ', value: 'M' },
-          { text: '👗 Rochie de seară cu toc — elegantă și periculoasă', value: 'F' },
-          { text: '🩳 Bermude și polo — discret și practic', value: 'M' },
-          { text: '😎 Salopetă trendy cu ochelari oversize', value: 'F' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Ce „armă secretă" ascunzi în geamantan?',
-        options: [
-          { text: '🔫 Un pistol cu apă turbo 3000', value: null },
-          { text: '🥪 Un sandwich cu salam — mai periculos decât crezi', value: null },
-          { text: '🧴 Cremă solară SPF 100 — arma supremă', value: null },
-          { text: '🤳 Un selfie stick extensibil — spionaj modern', value: null },
-        ]
-      },
-      {
-        type: 'age',
-        text: 'Misiunea necesită infiltrare. Ce identitate falsă ți se potrivește cel mai bine?',
-        options: [
-          { text: '🧒 Copil plin de energie — nimeni nu suspectează un puști', value: 'child' },
-          { text: '📚 Elev(ă) la început de liceu — curios(oasă) și discret(ă)', value: 'young_teen' },
-          { text: '🎧 Adolescent(ă) cu atitudine — rebel(ă), liber(ă), independent(ă)', value: 'older_teen' },
-          { text: '🎒 Tânăr(ă) aventurier(ă) — lumea e a mea', value: 'young_adult' },
-          { text: '💼 Adult(ă) cu responsabilități — dar în vacanță sunt alt om', value: 'adult' },
-          { text: '🏆 Veteranul/Veterana — am văzut de toate, nimic nu mă surprinde', value: 'mature' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Ajungi la punctul de întâlnire — o pizzerie din centrul Anzio. Ce comanzi?',
-        options: [
-          { text: '🍕 Pizza Margherita — clasic și sigur', value: null },
-          { text: '🍝 Carbonara — ca un roman adevărat', value: null },
-          { text: '🍦 Gelato triplu — misiunea poate aștepta', value: null },
-          { text: '☕ Espresso doppio — sunt în serviciu activ', value: null },
-        ]
-      },
-      {
-        type: 'initial',
-        text: 'Agenția îți cere un <strong>nume de cod</strong>. Regula: prima literă trebuie să fie aceeași cu inițiala prenumelui tău real. Care e?',
-        options: [
-          { text: 'A', value: 'A' }, { text: 'C', value: 'C' },
-          { text: 'D', value: 'D' }, { text: 'I', value: 'I' },
-          { text: 'L', value: 'L' }, { text: 'M', value: 'M' },
-          { text: 'P', value: 'P' }, { text: 'R', value: 'R' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Misiunea e completă! Cum celebrezi?',
-        options: [
-          { text: '🌊 Sar în mare direct de pe dig', value: null },
-          { text: '🍹 Cu un spritz pe terasă la apus', value: null },
-          { text: '😴 Cu un somn de 14 ore — meritat', value: null },
-          { text: '📸 Cu cel mai epic selfie de pe plajă', value: null },
-        ]
-      }
-    ]
-  },
-
-  // ══════════════ STORY 2: NAUFRAGIUL LA ANZIO ══════════════
-  {
-    title: "NAUFRAGIUL LA ANZIO",
-    intro: "Barca spre Anzio a lovit o stâncă invizibilă. O furtună te aruncă pe o plajă misterioasă. Ești singur(ă). Soarele răsare. Ce urmează?",
-    questions: [
-      {
-        type: 'dummy',
-        text: 'Te trezești pe o plajă necunoscută. Primul lucru pe care-l faci:',
-        options: [
-          { text: '📱 Caut semnal de telefon — disperare modernă', value: null },
-          { text: '🏗️ Construiesc un adăpost din lemne și frunze', value: null },
-          { text: '🗺️ Merg să explorez — aventura începe', value: null },
-          { text: '📢 Strig după ajutor — volumul la maxim', value: null },
-        ]
-      },
-      {
-        type: 'sex',
-        text: 'Găsești o ladă cu haine aruncată de mare. Ce îmbraci?',
-        options: [
-          { text: '🏝️ Cămașă hawaiană + bermude — Robinson Crusoe modern', value: 'M' },
-          { text: '👒 Rochie de plajă + eșarfă — naufragiu cu stil', value: 'F' },
-          { text: '🩳 Pantaloni scurți cargo + bandană — aventurier', value: 'M' },
-          { text: '🌺 Sarafan colorat + pălărie de paie — naufragiată fashion', value: 'F' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Descoperi un copac plin cu fructe ciudate. Ce faci?',
-        options: [
-          { text: '😋 Le mănânc pe toate — YOLO', value: null },
-          { text: '🔬 Le analizez pe Google... ah wait, nu am semnal', value: null },
-          { text: '🍹 Fac cocktailuri improvizate — barman pe insulă', value: null },
-          { text: '🍕 Le ignor — vreau pizza, nu fructe misterioase', value: null },
-        ]
-      },
-      {
-        type: 'age',
-        text: 'Găsești o stație radio veche. Ce mesaj trimiți?',
-        options: [
-          { text: '🧸 „Sunt un copil! Trimiteți dulciuri și jucării de plajă!"', value: 'child' },
-          { text: '📝 „Tocmai ce am descoperit paradisul! Dar trimiteți-mi tema..."', value: 'young_teen' },
-          { text: '🤘 „Nu trimiteți ajutor prea repede — e bine aici!"', value: 'older_teen' },
-          { text: '🦋 „Viața pe insulă e perfectă — fără reguli, fără limite!"', value: 'young_adult' },
-          { text: '👨‍👩‍👧 „Familia mea o fi îngrijorată... dar mai stau 5 minute"', value: 'adult' },
-          { text: '💪 „Am supraviețuit la mai rău decât asta. No stress."', value: 'mature' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Un papagal care vorbește italiană aterizează lângă tine. Prima lui frază e:',
-        options: [
-          { text: '🦜 „Mamma mia, che disastro!"', value: null },
-          { text: '🦜 „Dove si trova la pizza più vicina?"', value: null },
-          { text: '🦜 „Buongiorno! Vuoi un gelato?"', value: null },
-          { text: '🦜 „Non mi rompere — sono in vacanza anch\'io!"', value: null },
-        ]
-      },
-      {
-        type: 'initial',
-        text: 'Papagalul insistă să-ți dea un „nume de insulă". Zice: <em>„Trebuie să înceapă cu inițiala prenumelui tău real!"</em> Care e?',
-        options: [
-          { text: 'A', value: 'A' }, { text: 'C', value: 'C' },
-          { text: 'D', value: 'D' }, { text: 'I', value: 'I' },
-          { text: 'L', value: 'L' }, { text: 'M', value: 'M' },
-          { text: 'P', value: 'P' }, { text: 'R', value: 'R' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Barca de salvare sosește! Cum arăți când urci la bord?',
-        options: [
-          { text: '🏖️ Bronzat(ă) perfect — ca dintr-o reclamă', value: null },
-          { text: '🏝️ Plin(ă) de nisip dar fericit(ă)', value: null },
-          { text: '🦜 Cu papagalul pe umăr — am un prieten nou', value: null },
-          { text: '🐚 Cu o pungă de scoici souvenir', value: null },
-        ]
-      }
-    ]
-  },
-
-  // ══════════════ STORY 3: IL GRANDE CONCORSO ══════════════
-  {
-    title: "IL GRANDE CONCORSO",
-    intro: 'Ai fost selectat(ă) pentru cel mai nebun concurs al verii — „<em>Il Grande Concorso di Anzio</em>"! Publicul e în picioare. Reflectoarele sunt aprinse. Show must go on!',
-    questions: [
-      {
-        type: 'dummy',
-        text: 'Prezentatorul show-ului este...?',
-        options: [
-          { text: '🐬 Un delfin cu papion — elegant și acvatic', value: null },
-          { text: '👨‍🍳 Un bucătar italian furios — urlă „MAMA MIA!" la fiecare probă', value: null },
-          { text: '🎧 Un DJ pe plajă — totul e pe beat', value: null },
-          { text: '💃 Un polițist care dansează salsa', value: null },
-        ]
-      },
-      {
-        type: 'sex',
-        text: 'Prima probă: defilare pe nisip! Ce stil alegi?',
-        options: [
-          { text: '🚶‍♂️ Mers de model masculin — ochelari de soare, pași hotărâți', value: 'M' },
-          { text: '💅 Mers de divă cu atitudine — fler maxim', value: 'F' },
-          { text: '🏃 Sprint — cine ajunge primul la apă câștigă!', value: 'M' },
-          { text: '💃 Dans pe nisip — fluid și grațios', value: 'F' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Proba culinară: ce gătești din ingredientele găsite pe plajă?',
-        options: [
-          { text: '🍝 Spaghetti alle vongole — cu scoici reale!', value: null },
-          { text: '🥗 Salată cu alge — avant-garde culinar', value: null },
-          { text: '🍹 Cocktail tropical — mixologie de plajă', value: null },
-          { text: '📞 Comand pizza — nu sunt nebun(ă)!', value: null },
-        ]
-      },
-      {
-        type: 'age',
-        text: 'Juriul te întreabă: „Cum ai descrie ENERGIA ta de viață?"',
-        options: [
-          { text: '⚡ „Sunt o torpilă plină de energie!" — copilărie pură', value: 'child' },
-          { text: '🌱 „Descopăr lumea, sunt la început de drum!" — curiozitate', value: 'young_teen' },
-          { text: '🔥 „Am propriile opinii și nu mă las!" — independență', value: 'older_teen' },
-          { text: '🦅 „Libertate totală — fac ce vreau, când vreau!"', value: 'young_adult' },
-          { text: '⚖️ „Echilibru între muncă, familie și distracție"', value: 'adult' },
-          { text: '🧠 „Am experiența vieții — nimeni nu mă păcălește!"', value: 'mature' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Proba finală: ce superputere alegi pentru o zi la plajă?',
-        options: [
-          { text: '🌀 Teleportare — direct în cel mai fresh val', value: null },
-          { text: '⏸️ Oprirea timpului — vacanța infinită', value: null },
-          { text: '🐠 Vorbitul cu peștii — info din interior', value: null },
-          { text: '☀️ Bronzare instantanee — zero efort, maxim rezultat', value: null },
-        ]
-      },
-      {
-        type: 'initial',
-        text: 'Concursul se termină cu o scrisoare misterioasă. Juriul spune: <em>„Inițiala prenumelui tău real decide premiul!"</em> Care e?',
-        options: [
-          { text: 'A', value: 'A' }, { text: 'C', value: 'C' },
-          { text: 'D', value: 'D' }, { text: 'I', value: 'I' },
-          { text: 'L', value: 'L' }, { text: 'M', value: 'M' },
-          { text: 'P', value: 'P' }, { text: 'R', value: 'R' },
-        ]
-      },
-      {
-        type: 'dummy',
-        text: 'Câștigi IL GRANDE CONCORSO! Premiul tău e...',
-        options: [
-          { text: '🍦 O înghețată infinită — nu se termină niciodată', value: null },
-          { text: '🍕 Abonament pe viață la pizza', value: null },
-          { text: '🏰 O noapte într-un castel italian medieval', value: null },
-          { text: '🦜 Un papagal care spune bancuri în italiană', value: null },
-        ]
-      }
-    ]
-  }
+const CONFIRM_QUESTIONS = [
+  'Confirmi că ești $NAME?',
+  'Tu ești $NAME, corect?',
+  'Ți se spune $NAME prin zonă, nu?',
+  'Dosarul zice că ești $NAME. Confirm?',
+  'Agentul $NAME raportează la datorie?',
+  'Sistemul crede că ești $NAME. Adevărat?',
+  'Scanare retină completă: $NAME. Corect?',
 ];
-
-// Quiz state
-let _idQuizState = null;
 
 function showUserIdentification() {
-  if (localStorage.getItem('anzio_username')) return;
+  const storedName = localStorage.getItem('anzio_username');
+  
+  if (storedName) {
+    // User already identified — show session confirmation
+    _showSessionConfirm(storedName);
+    return;
+  }
 
-  // Pick random story
-  const storyIdx = Math.floor(Math.random() * ID_STORIES.length);
-  const story = ID_STORIES[storyIdx];
+  // First visit — show name selection list
+  _showNameSelection();
+}
 
-  _idQuizState = {
-    storyIdx,
-    step: -1,  // -1 = intro screen
-    answers: { sex: null, ageGroup: null, initial: null },
-    totalSteps: story.questions.length,
-  };
-
+function _showNameSelection(message) {
   let overlay = document.getElementById('user-id-overlay');
   if (!overlay) {
     overlay = document.createElement('div');
@@ -2033,197 +1788,208 @@ function showUserIdentification() {
   overlay.classList.add('active');
   document.body.style.overflow = 'hidden';
 
-  _renderIdQuizStep();
-}
+  const headerMsg = message || 'Cine ești, agente? Selectează-ți numele din lista de agenți.';
 
-function _renderIdQuizStep() {
-  const overlay = document.getElementById('user-id-overlay');
-  if (!overlay || !_idQuizState) return;
+  const namesHtml = PEOPLE.map(p =>
+    `<button class="user-id-option" style="text-align:center;" onclick="_selectName('${p.name}')">
+      ${p.emoji} ${p.name}
+    </button>`
+  ).join('');
 
-  const story = ID_STORIES[_idQuizState.storyIdx];
-  const step = _idQuizState.step;
-
-  // ── INTRO SCREEN ──
-  if (step === -1) {
-    overlay.innerHTML = `
-      <div class="user-id-modal id-quiz-enter">
-        <div class="id-quiz-emblem">🕵️</div>
-        <h2 class="font-display text-xl font-bold text-amber-300 mt-3 mb-2">${story.title}</h2>
-        <p class="text-stone-400 text-sm mb-1 font-mono">OPERAZIONE ANZIO • SECURITY CLEARANCE</p>
-        <div class="id-quiz-divider"></div>
-        <p class="text-stone-300 text-sm mb-6 leading-relaxed">${story.intro}</p>
-        <button class="btn-anzio btn-primary" onclick="_idQuizState.step=0;_renderIdQuizStep();">
-          🚀 Începe Povestea
-        </button>
-        <p class="text-stone-600 text-xs font-mono mt-4">${story.questions.length} întrebări • ~1 minut</p>
-      </div>`;
-    return;
-  }
-
-  // ── QUESTION SCREENS ──
-  if (step < story.questions.length) {
-    const q = story.questions[step];
-    const progress = ((step + 1) / story.questions.length * 100).toFixed(0);
-    const stepLabel = `${step + 1} / ${story.questions.length}`;
-
-    // For initial type, use grid layout
-    const isInitial = q.type === 'initial';
-    const optionsClass = isInitial ? 'user-id-options id-initials-grid' : 'user-id-options';
-
-    const optionsHtml = q.options.map((opt, i) => {
-      const btnClass = isInitial ? 'user-id-option id-initial-btn' : 'user-id-option';
-      return `<button class="${btnClass}" onclick="_answerIdQuiz(${step}, ${i})">${opt.text}</button>`;
-    }).join('');
-
-    // Type indicator badges
-    const typeBadges = { dummy: '🎲 Fun', sex: '🎭 Personaj', age: '⏳ Identitate', initial: '🔤 Cod' };
-    const badge = typeBadges[q.type] || '';
-
-    overlay.innerHTML = `
-      <div class="user-id-modal id-quiz-enter">
-        <div class="id-quiz-progress-bar">
-          <div class="id-quiz-progress-fill" style="width:${progress}%"></div>
-        </div>
-        <div class="id-quiz-step-info">
-          <span class="text-stone-600 text-xs font-mono">${story.title}</span>
-          <span class="text-stone-500 text-xs font-mono">${stepLabel}</span>
-        </div>
-        <div class="id-quiz-divider"></div>
-        <p class="text-stone-300 text-sm mb-5 leading-relaxed font-display">${q.text}</p>
-        <div class="${optionsClass}">
-          ${optionsHtml}
-        </div>
-      </div>`;
-    return;
-  }
-
-  // ── PROCESSING / REVEAL SCREEN ──
-  _showIdQuizResult();
-}
-
-function _answerIdQuiz(step, optionIdx) {
-  if (!_idQuizState) return;
-  const story = ID_STORIES[_idQuizState.storyIdx];
-  const q = story.questions[step];
-  const opt = q.options[optionIdx];
-
-  // Store answer if it's a detection question
-  if (q.type === 'sex' && opt.value) _idQuizState.answers.sex = opt.value;
-  if (q.type === 'age' && opt.value) _idQuizState.answers.ageGroup = opt.value;
-  if (q.type === 'initial' && opt.value) _idQuizState.answers.initial = opt.value;
-
-  // Next step
-  _idQuizState.step++;
-  _renderIdQuizStep();
-}
-
-function _identifyAgent() {
-  if (!_idQuizState) return null;
-  const a = _idQuizState.answers;
-
-  let candidates = [...AGENT_PROFILES];
-
-  if (a.sex) candidates = candidates.filter(p => p.sex === a.sex);
-  if (a.ageGroup) candidates = candidates.filter(p => p.ageGroup === a.ageGroup);
-  if (a.initial) candidates = candidates.filter(p => p.initial === a.initial);
-
-  if (candidates.length === 1) return candidates[0].name;
-  if (candidates.length > 1) return candidates[0].name; // best guess
-  return null;
-}
-
-function _showIdQuizResult() {
-  const overlay = document.getElementById('user-id-overlay');
-  if (!overlay) return;
-
-  const identified = _identifyAgent();
-  const person = identified ? PEOPLE.find(p => p.name === identified) : null;
-
-  // Dramatic "decoding" animation
   overlay.innerHTML = `
     <div class="user-id-modal id-quiz-enter">
-      <div class="id-quiz-emblem" style="font-size:3rem;">🔍</div>
-      <h2 class="font-display text-lg font-bold text-amber-300 mt-3">Analiza datelor...</h2>
-      <div class="id-decode-animation">
-        <div class="id-decode-line">█▓▒░ DECODING IDENTITY ░▒▓█</div>
-        <div class="id-decode-line" style="animation-delay:0.5s">Procesare răspunsuri...</div>
-        <div class="id-decode-line" style="animation-delay:1s">Comparare bază de date agenți...</div>
-        <div class="id-decode-line" style="animation-delay:1.5s">POTRIVIRE GĂSITĂ ✓</div>
+      <div class="id-quiz-emblem">🕵️</div>
+      <h2 class="font-display text-xl font-bold text-amber-300 mt-3 mb-1">OPERAZIONE ANZIO</h2>
+      <p class="text-stone-400 text-xs font-mono mb-1">THE SOIMANS INTELLIGENCE AGENCY</p>
+      <div class="id-quiz-divider"></div>
+      <p class="text-stone-300 text-sm mb-4">${headerMsg}</p>
+      <div class="user-id-options" style="max-height:55vh;overflow-y:auto;padding-right:0.3rem;">
+        ${namesHtml}
       </div>
     </div>`;
-
-  // After animation, show result
-  setTimeout(() => {
-    if (person) {
-      overlay.innerHTML = `
-        <div class="user-id-modal id-quiz-enter">
-          <div class="id-reveal-glow"></div>
-          <div class="id-quiz-emblem" style="font-size:3.5rem;">${person.emoji}</div>
-          <h2 class="font-display text-2xl font-bold text-amber-300 mt-3 mb-1">${person.name}</h2>
-          <p class="text-stone-400 text-sm font-mono mb-1">${person.trait}</p>
-          <p class="text-stone-500 text-xs mb-5 font-mono">${person.country} • Familia ${person.family}</p>
-          <div class="id-quiz-divider"></div>
-          <p class="text-amber-400/70 text-xs font-mono mb-5 mt-3" style="letter-spacing:0.1em;">
-            THE SOIMANS INTELLIGENCE AGENCY<br>te-a identificat cu succes. 🕵️
-          </p>
-          <div class="id-confirm-buttons">
-            <button class="btn-anzio btn-primary" onclick="_confirmIdentity('${person.name}')">
-              ✅ Da, sunt eu!
-            </button>
-            <button class="btn-anzio btn-secondary text-xs" onclick="_showManualSelect()" style="margin-top:0.5rem;">
-              ❌ Nu sunt eu...
-            </button>
-          </div>
-        </div>`;
-    } else {
-      // Couldn't identify — show manual select directly
-      overlay.innerHTML = `
-        <div class="user-id-modal id-quiz-enter">
-          <div class="id-quiz-emblem" style="font-size:2.5rem;">🤔</div>
-          <h2 class="font-display text-lg font-bold text-amber-300 mt-3 mb-2">Hmm... Identitate neclară</h2>
-          <p class="text-stone-400 text-sm mb-4 font-mono">Agenția nu te-a putut identifica automat. Selectează-te manual:</p>
-          <div class="id-quiz-divider"></div>
-          ${_getManualSelectHtml()}
-        </div>`;
-    }
-  }, 2800);
 }
 
-function _confirmIdentity(name) {
+function _selectName(name) {
   localStorage.setItem('anzio_username', name);
   closeUserIdOverlay();
   const person = PEOPLE.find(p => p.name === name);
   showToast(`🌟 Benvenuto, ${name}! ${person ? person.emoji : ''} Identitate confirmată de S.I.A.`);
 }
 
-function _showManualSelect() {
-  const overlay = document.getElementById('user-id-overlay');
+function _showSessionConfirm(name) {
+  const person = PEOPLE.find(p => p.name === name);
+  if (!person) {
+    // Name not found in PEOPLE list — ask to re-select
+    localStorage.removeItem('anzio_username');
+    _showNameSelection();
+    return;
+  }
+
+  // Check if user has a PIN set — if yes, ask for PIN instead
+  const pinKey = `anzio_pin_${name}`;
+  const storedPin = localStorage.getItem(pinKey);
+  if (storedPin) {
+    _showPinChallenge(name, person);
+    return;
+  }
+
+  const greeting = CONFIRM_GREETINGS[Math.floor(Math.random() * CONFIRM_GREETINGS.length)];
+  const question = CONFIRM_QUESTIONS[Math.floor(Math.random() * CONFIRM_QUESTIONS.length)].replace('$NAME', name);
+
+  const overlay = document.getElementById('confirm-identity-overlay');
   if (!overlay) return;
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
 
   overlay.innerHTML = `
-    <div class="user-id-modal id-quiz-enter">
-      <div class="id-quiz-emblem" style="font-size:2rem;">📋</div>
-      <h2 class="font-display text-lg font-bold text-amber-300 mt-2 mb-2">Selectare Manuală</h2>
-      <p class="text-stone-500 text-xs font-mono mb-3">Cine ești de fapt, agente? Agenția va actualiza dosarul.</p>
-      <div class="id-quiz-divider"></div>
-      ${_getManualSelectHtml()}
+    <div class="confirm-id-modal">
+      <div class="confirm-id-emoji">${person.emoji}</div>
+      <p class="text-stone-500 text-xs font-mono mb-2" style="letter-spacing:0.1em;">${greeting}</p>
+      <div class="confirm-id-name">${name}</div>
+      <div class="confirm-id-trait">${person.trait}</div>
+      <div class="confirm-id-question">${question}</div>
+      <div class="confirm-id-btns">
+        <button class="btn-confirm" onclick="_confirmSession()">
+          ✅ Da, sunt eu! Andiamo!
+        </button>
+        <button class="btn-not-me" onclick="_switchIdentity()">
+          😅 Pfiu... bine că mi-ai spus, nu sunt eu!
+        </button>
+        <button class="btn-pin" onclick="_showPinSetup('${name}')">
+          🔐 Setează Ac de Siguranță (PIN)
+        </button>
+      </div>
     </div>`;
 }
 
-function _getManualSelectHtml() {
-  const names = PEOPLE.map(p =>
-    `<button class="user-id-option" style="text-align:center;" onclick="_confirmIdentity('${p.name}')">
-      ${p.emoji} ${p.name}
-    </button>`
-  ).join('');
-  return `<div class="user-id-options" style="max-height:50vh;overflow-y:auto;padding-right:0.3rem;">${names}</div>`;
+function _confirmSession() {
+  const overlay = document.getElementById('confirm-identity-overlay');
+  if (overlay) overlay.classList.remove('active');
+  document.body.style.overflow = '';
+  const name = localStorage.getItem('anzio_username');
+  showToast(`🤌 Perfetto, ${name}! Buona missione!`);
+}
+
+function _switchIdentity() {
+  const overlay = document.getElementById('confirm-identity-overlay');
+  if (overlay) overlay.classList.remove('active');
+  document.body.style.overflow = '';
+  localStorage.removeItem('anzio_username');
+  _showNameSelection('Ups! Atunci cine ești de fapt? 🤔 Selectează-ți numele:');
+}
+
+function _showPinSetup(name) {
+  const overlay = document.getElementById('confirm-identity-overlay');
+  if (!overlay) return;
+
+  const existingPin = localStorage.getItem(`anzio_pin_${name}`);
+  const hasPin = !!existingPin;
+
+  overlay.innerHTML = `
+    <div class="pin-setup-modal">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">🔐</div>
+      <h3 class="font-display text-lg font-bold text-amber-300 mb-1">Ac de Siguranță</h3>
+      <p class="text-stone-500 text-xs font-mono mb-3">
+        ${hasPin ? 'Ai deja un PIN setat. Poți să-l schimbi sau să-l ștergi.' : 'Setează un PIN secret de 4 cifre. Nimeni nu-l va cunoaște — nici măcar Paul! 😈'}
+      </p>
+      <div class="id-quiz-divider" style="margin:0.8rem 0;"></div>
+      <div style="margin-bottom:1rem;">
+        <input type="password" id="pin-input" class="pin-input-field" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="••••" autocomplete="off">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;align-items:center;">
+        <button class="btn-anzio btn-primary text-sm" onclick="_savePin('${name}')" style="width:100%;max-width:200px;">
+          💾 ${hasPin ? 'Schimbă PIN' : 'Salvează PIN'}
+        </button>
+        ${hasPin ? `<button class="btn-anzio btn-secondary text-xs" onclick="_removePin('${name}')" style="width:100%;max-width:200px;">🗑️ Șterge PIN</button>` : ''}
+        <button class="btn-anzio btn-secondary text-xs" onclick="_confirmSession()" style="opacity:0.6;">
+          ↩ Înapoi
+        </button>
+      </div>
+    </div>`;
+  
+  // Focus PIN input
+  setTimeout(() => {
+    const input = document.getElementById('pin-input');
+    if (input) input.focus();
+  }, 100);
+}
+
+function _savePin(name) {
+  const input = document.getElementById('pin-input');
+  if (!input) return;
+  const pin = input.value.trim();
+  if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
+    showToast('❌ PIN-ul trebuie să aibă exact 4 cifre!');
+    return;
+  }
+  localStorage.setItem(`anzio_pin_${name}`, pin);
+  showToast('🔐 PIN-ul tău secret a fost salvat! Muhaha! 😈');
+  _confirmSession();
+}
+
+function _removePin(name) {
+  localStorage.removeItem(`anzio_pin_${name}`);
+  showToast('🔓 PIN-ul a fost șters. Acces liber!');
+  _confirmSession();
+}
+
+function _showPinChallenge(name, person) {
+  const overlay = document.getElementById('confirm-identity-overlay');
+  if (!overlay) return;
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  overlay.innerHTML = `
+    <div class="pin-setup-modal">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">${person.emoji}</div>
+      <h3 class="font-display text-lg font-bold text-amber-300 mb-1">${name}</h3>
+      <p class="text-stone-500 text-xs font-mono mb-3">
+        Acest profil e protejat cu Ac de Siguranță 🔐<br>Introdu PIN-ul ca să confirmi identitatea:
+      </p>
+      <div style="margin-bottom:1rem;">
+        <input type="password" id="pin-challenge-input" class="pin-input-field" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter')_verifyPin('${name}')">
+      </div>
+      <div id="pin-error" style="color:#f87171;font-size:0.75rem;font-family:'JetBrains Mono',monospace;margin-bottom:0.5rem;display:none;">PIN incorect!</div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;align-items:center;">
+        <button class="btn-anzio btn-primary text-sm" onclick="_verifyPin('${name}')" style="width:100%;max-width:200px;">
+          🔓 Verifică
+        </button>
+        <button class="btn-not-me" onclick="_switchIdentity()" style="margin-top:0.3rem;">
+          😅 Nu sunt ${name}
+        </button>
+      </div>
+    </div>`;
+  
+  setTimeout(() => {
+    const input = document.getElementById('pin-challenge-input');
+    if (input) input.focus();
+  }, 100);
+}
+
+function _verifyPin(name) {
+  const input = document.getElementById('pin-challenge-input');
+  if (!input) return;
+  const pin = input.value.trim();
+  const storedPin = localStorage.getItem(`anzio_pin_${name}`);
+  
+  if (pin === storedPin) {
+    _confirmSession();
+    showToast(`🔓 PIN corect! Benvenuto, ${name}! 🤌`);
+  } else {
+    const errorEl = document.getElementById('pin-error');
+    if (errorEl) {
+      errorEl.style.display = 'block';
+      errorEl.textContent = '❌ PIN incorect! Încearcă din nou.';
+    }
+    input.value = '';
+    input.focus();
+  }
 }
 
 function closeUserIdOverlay() {
   const overlay = document.getElementById('user-id-overlay');
   if (overlay) overlay.classList.remove('active');
   document.body.style.overflow = '';
-  _idQuizState = null;
 }
 
 function getUsername() {
@@ -2236,6 +2002,17 @@ function getUsername() {
     }
   }
   return name;
+}
+
+// PWA Bottom Nav handler
+function pwaNav(mainTab, hqSubTab) {
+  switchMainTab(mainTab);
+  if (hqSubTab) {
+    setTimeout(() => switchHQTab(hqSubTab), 100);
+  }
+  // Update active state on bottom nav
+  document.querySelectorAll('.pwa-nav-btn').forEach(btn => btn.classList.remove('active'));
+  event.currentTarget.classList.add('active');
 }
 
 function addNote() {
