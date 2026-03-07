@@ -4128,7 +4128,9 @@ function initScrollAnimations() {
   });
 }
 
-// ─── PWA SERVICE WORKER ────────────────────────────────────
+// ─── PWA SERVICE WORKER + INSTALL PROMPT ────────────────────
+
+let _deferredInstallPrompt = null;
 
 function registerSW() {
   if ('serviceWorker' in navigator) {
@@ -4136,6 +4138,129 @@ function registerSW() {
       // SW registration failed, app still works
     });
   }
+
+  // Capture the install prompt event
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    showInstallBanner();
+  });
+
+  // If already installed as PWA, hide any banner
+  window.addEventListener('appinstalled', () => {
+    _deferredInstallPrompt = null;
+    hideInstallBanner();
+  });
+
+  // Fallback: show iOS-specific banner if on Safari
+  if (isIOSSafari() && !isStandalone()) {
+    setTimeout(() => showIOSInstallHint(), 2000);
+  }
+}
+
+function isIOSSafari() {
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS/.test(ua);
+}
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+
+function showInstallBanner() {
+  if (document.getElementById('pwa-install-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'pwa-install-banner';
+  banner.innerHTML = `
+    <div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;padding:12px 16px;
+      background:linear-gradient(135deg,#1c1917,#292524);border-top:1px solid rgba(245,158,11,0.3);
+      display:flex;align-items:center;gap:12px;font-family:'Space Grotesk',sans-serif;
+      box-shadow:0 -4px 20px rgba(0,0,0,0.5);animation:slideUpInstall 0.4s ease-out;">
+      <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,158,11,0.15);
+        display:flex;align-items:center;justify-content:center;flex-shrink:0;
+        border:1px solid rgba(245,158,11,0.2);">
+        <span style="font-size:20px;">🏖️</span>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="color:#fde68a;font-size:13px;font-weight:600;">Instalează Operazione Anzio</div>
+        <div style="color:#a8a29e;font-size:11px;margin-top:2px;">Acces rapid de pe ecranul principal</div>
+      </div>
+      <button onclick="triggerInstall()" style="padding:8px 16px;border-radius:8px;
+        background:linear-gradient(135deg,#f59e0b,#d97706);border:none;color:#1c1917;
+        font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;
+        font-family:'Space Grotesk',sans-serif;">INSTALEAZĂ</button>
+      <button onclick="hideInstallBanner()" style="background:none;border:none;color:#78716c;
+        font-size:18px;cursor:pointer;padding:4px 8px;line-height:1;">✕</button>
+    </div>
+  `;
+  document.body.appendChild(banner);
+
+  // Add slide-up animation
+  if (!document.getElementById('pwa-install-style')) {
+    const style = document.createElement('style');
+    style.id = 'pwa-install-style';
+    style.textContent = `
+      @keyframes slideUpInstall {
+        from { transform: translateY(100%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
+function showIOSInstallHint() {
+  if (document.getElementById('pwa-install-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'pwa-install-banner';
+  banner.innerHTML = `
+    <div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;padding:14px 16px;
+      background:linear-gradient(135deg,#1c1917,#292524);border-top:1px solid rgba(245,158,11,0.3);
+      display:flex;align-items:center;gap:12px;font-family:'Space Grotesk',sans-serif;
+      box-shadow:0 -4px 20px rgba(0,0,0,0.5);animation:slideUpInstall 0.4s ease-out;">
+      <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,158,11,0.15);
+        display:flex;align-items:center;justify-content:center;flex-shrink:0;
+        border:1px solid rgba(245,158,11,0.2);">
+        <span style="font-size:20px;">🏖️</span>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="color:#fde68a;font-size:13px;font-weight:600;">Instalează pe iPhone</div>
+        <div style="color:#a8a29e;font-size:11px;margin-top:2px;">
+          Apasă <span style="font-size:15px;vertical-align:middle;">⎙</span> Share → 
+          <strong style="color:#d6d3d1;">Add to Home Screen</strong>
+        </div>
+      </div>
+      <button onclick="hideInstallBanner()" style="background:none;border:none;color:#78716c;
+        font-size:18px;cursor:pointer;padding:4px 8px;line-height:1;">✕</button>
+    </div>
+  `;
+  document.body.appendChild(banner);
+
+  if (!document.getElementById('pwa-install-style')) {
+    const style = document.createElement('style');
+    style.id = 'pwa-install-style';
+    style.textContent = `
+      @keyframes slideUpInstall {
+        from { transform: translateY(100%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
+function triggerInstall() {
+  if (!_deferredInstallPrompt) return;
+  _deferredInstallPrompt.prompt();
+  _deferredInstallPrompt.userChoice.then((result) => {
+    _deferredInstallPrompt = null;
+    hideInstallBanner();
+  });
+}
+
+function hideInstallBanner() {
+  const banner = document.getElementById('pwa-install-banner');
+  if (banner) banner.remove();
 }
 
 // ─── MAIN TABS ─────────────────────────────────────────────

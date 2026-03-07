@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anzio-v5';
+const CACHE_NAME = 'anzio-v6';
 const ASSETS = [
   '/',
   '/index.html',
@@ -6,6 +6,8 @@ const ASSETS = [
   '/manifest.json',
   '/manual.html',
   '/questionario.html',
+  '/icon-192.png',
+  '/icon-512.png',
 ];
 
 // Install: cache core assets
