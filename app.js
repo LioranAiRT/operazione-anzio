@@ -4837,7 +4837,7 @@ function renderKinshipMap() {
     <div class="neural-map-wrapper">
       <div class="text-center mb-4">
         <span class="font-mono text-xs text-stone-600 tracking-wider">&#x1F9E0; MAPPA NEURALE FAMILIARE</span>
-        <p class="text-stone-500 text-xs mt-1 italic">Il network piu complicato del Mediterraneo — 18 nodi, infinite connessiuni, zero logica</p>
+        <p class="text-stone-500 text-xs mt-1 italic">Il network piu complicato del Mediterraneo — 18 nodi, infinite connessioni, zero logica</p>
       </div>
       <div class="neural-svg-container" id="neural-svg-container" style="position:relative;overflow:hidden;touch-action:none;">
         <div id="neural-controls" style="position:absolute;top:8px;right:8px;z-index:20;display:flex;flex-direction:column;gap:4px;pointer-events:auto;">
