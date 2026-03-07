@@ -1667,6 +1667,18 @@ const AnzioSync = {
         console.warn(`[AnzioSync] Pull ${fbKey} failed:`, e);
       }
     }
+    // Pull PINs from Firebase → localStorage
+    try {
+      const pinSnap = await this.db.ref('pins').once('value');
+      if (pinSnap.exists()) {
+        const pins = pinSnap.val();
+        Object.entries(pins).forEach(([name, pin]) => {
+          localStorage.setItem(`anzio_pin_${name}`, pin);
+        });
+      }
+    } catch (e) {
+      console.warn('[AnzioSync] Pull pins failed:', e);
+    }
     // Re-render all sections after pulling cloud data
     AnzioSync._reRenderAll();
   },
@@ -1689,6 +1701,16 @@ const AnzioSync = {
           config.render();
         }
       });
+    });
+    // Listen for PIN changes from other devices (e.g. admin reset)
+    this.db.ref('pins').on('value', snap => {
+      if (this._pushing['pins']) return;
+      if (snap.exists()) {
+        const pins = snap.val();
+        Object.entries(pins).forEach(([name, pin]) => {
+          localStorage.setItem(`anzio_pin_${name}`, pin);
+        });
+      }
     });
   },
 
@@ -2009,9 +2031,9 @@ function _showSessionConfirm(name) {
         <button class="btn-not-me" onclick="_switchIdentity()">
           😅 Pfiu... bine că mi-ai spus, nu sunt eu!
         </button>
-        <button class="btn-pin" onclick="_showPinSetup('${name}')">
+        ${localStorage.getItem('anzio_pin_' + name) ? `<div style="color:#78716c;font-size:0.7rem;font-family:'JetBrains Mono',monospace;margin-top:0.3rem;">🔐 Ac de Siguranță deja setat.</div>` : `<button class="btn-pin" onclick="_showPinSetup('${name}')">
           🔐 Setează Ac de Siguranță (PIN)
-        </button>
+        </button>`}
       </div>
     </div>`;
 }
@@ -2081,6 +2103,8 @@ function _savePin(name) {
     return;
   }
   localStorage.setItem(`anzio_pin_${name}`, pin);
+  // Sync PIN to Firebase so it works across all devices
+  AnzioSync.push('pins/' + name, pin);
   showToast('🔐 PIN salvat! De acum, trebuie introdus la fiecare login.');
   // Go back to session confirm — which will now require the PIN
   _showSessionConfirm(name);
@@ -2088,6 +2112,10 @@ function _savePin(name) {
 
 function _removePin(name) {
   localStorage.removeItem(`anzio_pin_${name}`);
+  // Remove from Firebase too
+  if (AnzioSync.ready) {
+    AnzioSync.db.ref('pins/' + name).remove();
+  }
   showToast('🔓 PIN-ul a fost șters. Acces liber!');
   _showSessionConfirm(name);
 }
@@ -2286,6 +2314,10 @@ function _renderAdminPinManager() {
 function _adminResetPin(name) {
   if (!confirm(`Resetezi PIN-ul lui ${name}?\nVa putea accesa profilul fără PIN până setează unul nou.`)) return;
   localStorage.removeItem(`anzio_pin_${name}`);
+  // Remove from Firebase too
+  if (AnzioSync.ready) {
+    AnzioSync.db.ref('pins/' + name).remove();
+  }
   _renderAdminPinManager();
   _renderAdminStats();
   showToast(`🔓 PIN-ul lui ${name} a fost resetat!`);
