@@ -2267,9 +2267,11 @@ function saveBudgetData(data) {
   localStorage.setItem('anzio_budget', JSON.stringify(data));
 }
 
+const BUDGET_RATE_EUR = 5.0941; // BNR: 1 EUR = 5.0941 LEI
+const BUDGET_RATE_GBP = 5.8664; // BNR: 1 GBP = 5.8664 LEI
+
 function getBudgetExchangeRate() {
-  const input = document.getElementById('budget-exchange-rate');
-  return input ? parseFloat(input.value) || 5.0 : 5.0;
+  return BUDGET_RATE_EUR;
 }
 
 function addBudgetItem() {
@@ -2353,11 +2355,12 @@ function renderBudget() {
 
   // Convert everything to LEI for totals
   function toLei(amount, currency) {
-    return currency === 'EUR' ? amount * rate : amount;
+    if (currency === 'EUR') return amount * BUDGET_RATE_EUR;
+    if (currency === 'GBP') return amount * BUDGET_RATE_GBP;
+    return amount;
   }
-  function toEur(amount, currency) {
-    return currency === 'LEI' ? amount / rate : amount;
-  }
+  function toEur(lei) { return lei / BUDGET_RATE_EUR; }
+  function toGbp(lei) { return lei / BUDGET_RATE_GBP; }
 
   let grandTotalLei = 0;
   let html = '';
@@ -2374,9 +2377,14 @@ function renderBudget() {
     const itemsHtml = items.map(item => {
       const lei = toLei(item.amount, item.currency);
       catTotalLei += lei;
-      const displayAmount = item.currency === 'EUR'
-        ? `€${item.amount.toFixed(2)} <span style="color:#78716c;font-size:0.7rem;">(${lei.toFixed(0)} LEI)</span>`
-        : `${item.amount.toFixed(2)} LEI <span style="color:#78716c;font-size:0.7rem;">(€${toEur(item.amount, item.currency).toFixed(2)})</span>`;
+      let displayAmount;
+      if (item.currency === 'EUR') {
+        displayAmount = `€${item.amount.toFixed(2)} <span style="color:#78716c;font-size:0.7rem;">(${lei.toFixed(0)} LEI)</span>`;
+      } else if (item.currency === 'GBP') {
+        displayAmount = `£${item.amount.toFixed(2)} <span style="color:#78716c;font-size:0.7rem;">(${lei.toFixed(0)} LEI)</span>`;
+      } else {
+        displayAmount = `${item.amount.toFixed(2)} LEI <span style="color:#78716c;font-size:0.7rem;">(€${toEur(lei).toFixed(2)})</span>`;
+      }
       return `<div class="budget-item">
         <div class="budget-item-left">
           <span class="budget-item-desc">${escapeHtml(item.desc)}</span>
@@ -2392,7 +2400,7 @@ function renderBudget() {
     html += `<div class="budget-category-section">
       <div class="budget-cat-header">
         <span class="budget-cat-title">${catInfo.icon} ${catInfo.label}</span>
-        <span class="budget-cat-subtotal">${catTotalLei.toFixed(0)} LEI / €${(catTotalLei / rate).toFixed(2)}</span>
+        <span class="budget-cat-subtotal">${catTotalLei.toFixed(0)} LEI &nbsp;|&nbsp; €${toEur(catTotalLei).toFixed(2)} &nbsp;|&nbsp; £${toGbp(catTotalLei).toFixed(2)}</span>
       </div>
       ${itemsHtml}
     </div>`;
@@ -2406,8 +2414,8 @@ function renderBudget() {
       <div class="budget-total-secondary">${budget.length} cheltuiel${budget.length === 1 ? 'ă' : 'i'} • ${sortedCats.length} categori${sortedCats.length === 1 ? 'e' : 'i'}</div>
     </div>
     <div class="budget-per-person">
-      <div class="budget-total-amount">${grandTotalLei.toFixed(0)} LEI / €${(grandTotalLei / rate).toFixed(2)}</div>
-      <div class="budget-total-secondary">~${perPerson.toFixed(0)} LEI / persoană (~€${(perPerson / rate).toFixed(2)})</div>
+      <div class="budget-total-amount">${grandTotalLei.toFixed(0)} LEI &nbsp;|&nbsp; €${toEur(grandTotalLei).toFixed(2)} &nbsp;|&nbsp; £${toGbp(grandTotalLei).toFixed(2)}</div>
+      <div class="budget-total-secondary">~${perPerson.toFixed(0)} LEI / pers &nbsp;|&nbsp; ~€${toEur(perPerson).toFixed(2)} &nbsp;|&nbsp; ~£${toGbp(perPerson).toFixed(2)}</div>
     </div>
   </div>`;
 
@@ -2423,7 +2431,9 @@ function exportBudgetWhatsApp() {
   }
 
   function toLei(amount, currency) {
-    return currency === 'EUR' ? amount * rate : amount;
+    if (currency === 'EUR') return amount * BUDGET_RATE_EUR;
+    if (currency === 'GBP') return amount * BUDGET_RATE_GBP;
+    return amount;
   }
 
   let text = '💰 BUGET ANZIO 2026\n━━━━━━━━━━━━━━━━━━━\n';
@@ -2445,11 +2455,11 @@ function exportBudgetWhatsApp() {
       text += `  • ${item.desc}: ${item.amount.toFixed(2)} ${item.currency}\n`;
     });
     grandTotal += catTotal;
-    text += `  ▸ Subtotal: ${catTotal.toFixed(0)} LEI / €${(catTotal / rate).toFixed(2)}\n`;
+    text += `  ▸ Subtotal: ${catTotal.toFixed(0)} LEI | €${(catTotal / BUDGET_RATE_EUR).toFixed(2)} | £${(catTotal / BUDGET_RATE_GBP).toFixed(2)}\n`;
   });
 
-  text += `\n━━━━━━━━━━━━━━━━━━━\n💰 TOTAL: ${grandTotal.toFixed(0)} LEI / €${(grandTotal / rate).toFixed(2)}`;
-  text += `\n👤 Per persoană: ~${(grandTotal / 17).toFixed(0)} LEI / ~€${(grandTotal / 17 / rate).toFixed(2)}`;
+  text += `\n━━━━━━━━━━━━━━━━━━━\n💰 TOTAL: ${grandTotal.toFixed(0)} LEI | €${(grandTotal / BUDGET_RATE_EUR).toFixed(2)} | £${(grandTotal / BUDGET_RATE_GBP).toFixed(2)}`;
+  text += `\n👤 Per persoană: ~${(grandTotal / 17).toFixed(0)} LEI | ~€${(grandTotal / 17 / BUDGET_RATE_EUR).toFixed(2)} | ~£${(grandTotal / 17 / BUDGET_RATE_GBP).toFixed(2)}`;
   text += '\n\n🔗 anzio.lioran.org';
 
   navigator.clipboard.writeText(text).then(() => {
