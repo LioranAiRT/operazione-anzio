@@ -14,7 +14,7 @@ const PEOPLE = [
   { name: 'Adela', emoji: '🌟', trait: 'The Disciplined Star', country: '🇷🇴', family: 'Soiman', age: '10-15' },
   { name: 'Cezar', emoji: '⚔️', trait: 'Il Piccolo Gladiatore', country: '🇷🇴', family: 'Soiman', age: '10-15' },
   // Fam. Beta
-  { name: 'Ionuț', emoji: '�', trait: 'Il Re dei Hustle / Self-Made King', country: '🇬🇧', family: 'Beta', age: '30-35' },
+  { name: 'Ionuț', emoji: '💼', trait: 'Il Re dei Hustle / Self-Made King', country: '🇬🇧', family: 'Beta', age: '30-35' },
   { name: 'Cristina', emoji: '👑', trait: 'British Connection / La Regina', country: '🇬🇧', family: 'Beta', age: '30-35' },
   { name: 'Medeea', emoji: '👶', trait: 'La Principessa (1 an)', country: '🇬🇧', family: 'Beta', age: '1' },
   { name: 'Lidia', emoji: '🦋', trait: 'La Libertina / Free Spirit', country: '🇬🇧', family: 'Cochiorca — Lidia', age: '20-25' },
@@ -27,10 +27,10 @@ const PEOPLE = [
   // Riki — iubitul Antoniei (agent independent, nu e în familia Duma)
   { name: 'Riki', emoji: '⚡', trait: 'Il Coraggioso / Tânărul Dârz', country: '🇷🇴', family: 'Iubitul Antoniei', age: '16-20' },
   // Fam. Cochiorca — Dani & Angi
-  { name: 'Daniel', emoji: '🇮🇹', trait: 'Italiano Vero / Cripto King', country: '🇮🇹', family: 'Cochiorca — Dani & Angi', age: '30-35' },
+  { name: 'Daniel', emoji: '💎', trait: 'Italiano Vero / Cripto King', country: '🇮🇹', family: 'Cochiorca — Dani & Angi', age: '30-35' },
   { name: 'Angi', emoji: '💃', trait: 'La Fashionista Ribelle', country: '🇮🇹', family: 'Cochiorca — Dani & Angi', age: '30-35' },
   // Fam. Cochiorca — Madalin & Paula
-  { name: 'Madalin', emoji: '🏗️', trait: 'The Silent Builder', country: '�🇹', family: 'Cochiorca — Madalin & Paula', age: '30-35' },
+  { name: 'Madalin', emoji: '🏗️', trait: 'The Silent Builder', country: '🇮🇹', family: 'Cochiorca — Madalin & Paula', age: '30-35' },
   { name: 'Paula', emoji: '🌸', trait: 'The Peaceful Soul', country: '🇮🇹', family: 'Cochiorca — Madalin & Paula', age: '35-40' },
 ];
 
@@ -1412,7 +1412,6 @@ function refreshDailyFun() {
       <div>
         <div class="font-display font-semibold text-stone-200 text-base mb-1">${suggestion.title}</div>
         <p class="text-stone-400 text-sm mb-2">${suggestion.desc}</p>
-        <span class="font-mono text-xs px-2 py-0.5 rounded inline-block" style="background: rgba(28,25,23,0.6); color: #f59e0b;">👥 ${suggestion.for}</span>
       </div>
     </div>`;
 }
@@ -1998,6 +1997,12 @@ function _showNameSelection(message) {
     </div>`;
 }
 
+function _isPinRemembered(name) {
+  const expiry = localStorage.getItem(`anzio_pin_remember_${name}`);
+  if (!expiry) return false;
+  return Date.now() < parseInt(expiry, 10);
+}
+
 async function _selectName(name) {
   const person = PEOPLE.find(p => p.name === name);
 
@@ -2008,7 +2013,18 @@ async function _selectName(name) {
   }
 
   if (existingPin) {
-    // PIN protected — store name and require PIN verification
+    // PIN protected — skip challenge if user opted to remember PIN
+    if (_isPinRemembered(name)) {
+      localStorage.setItem('anzio_username', name);
+      window._anzioSessionValid = true;
+      _enforceSession(true);
+      closeUserIdOverlay();
+      showToast(`🔓 Benvenuto, ${name}! 🤌`);
+      _checkAdminVisibility();
+      _showBroadcastBanner();
+      return;
+    }
+    // Require PIN verification
     localStorage.setItem('anzio_username', name);
     closeUserIdOverlay();
     _showPinChallenge(name, person);
@@ -2033,12 +2049,20 @@ async function _showSessionConfirm(name) {
     return;
   }
 
-  // Check if user has a PIN set — if yes, ask for PIN instead
+  // Check if user has a PIN set — if yes, ask for PIN instead (skip if remembered)
   let storedPin = localStorage.getItem(`anzio_pin_${name}`);
   if (!storedPin && AnzioSync.ready) {
     storedPin = await AnzioSync.checkPinFromCloud(name);
   }
   if (storedPin) {
+    if (_isPinRemembered(name)) {
+      // PIN remembered — auto-confirm without showing challenge
+      window._anzioSessionValid = true;
+      _enforceSession(true);
+      _checkAdminVisibility();
+      _showBroadcastBanner();
+      return;
+    }
     _showPinChallenge(name, person);
     return;
   }
@@ -2146,6 +2170,7 @@ function _savePin(name) {
 
 function _removePin(name) {
   localStorage.removeItem(`anzio_pin_${name}`);
+  localStorage.removeItem(`anzio_pin_remember_${name}`);
   // Remove from Firebase too
   if (AnzioSync.ready) {
     AnzioSync.db.ref('pins/' + name).remove();
@@ -2176,6 +2201,10 @@ function _showPinChallenge(name, person) {
       </div>
       <div id="pin-error" style="color:#f87171;font-size:0.75rem;font-family:'JetBrains Mono',monospace;margin-bottom:0.5rem;display:none;">PIN incorect!</div>
       <div id="pin-attempts-left" style="color:#78716c;font-size:0.65rem;font-family:'JetBrains Mono',monospace;margin-bottom:0.5rem;"></div>
+      <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;margin-bottom:0.75rem;justify-content:center;">
+        <input type="checkbox" id="pin-remember-checkbox" style="accent-color:#f59e0b;width:1rem;height:1rem;">
+        <span style="color:#a8a29e;font-family:'JetBrains Mono',monospace;font-size:0.7rem;">Memorează pe acest dispozitiv (30 zile)</span>
+      </label>
       <div style="display:flex;flex-direction:column;gap:0.5rem;align-items:center;">
         <button class="btn-anzio btn-primary text-sm" onclick="_verifyPin('${name}')" style="width:100%;max-width:200px;">
           🔓 Verifică
@@ -2207,6 +2236,12 @@ async function _verifyPin(name) {
   
   if (pin === storedPin) {
     _pinAttempts = 0;
+    // Save remember token if checkbox is checked (30 days)
+    const rememberCheckbox = document.getElementById('pin-remember-checkbox');
+    if (rememberCheckbox && rememberCheckbox.checked) {
+      const expiry = Date.now() + 30 * 24 * 60 * 60 * 1000;
+      localStorage.setItem(`anzio_pin_remember_${name}`, String(expiry));
+    }
     window._anzioSessionValid = true;
     _enforceSession(true);
     const overlay = document.getElementById('confirm-identity-overlay');
@@ -2356,6 +2391,7 @@ function _renderAdminPinManager() {
 function _adminResetPin(name) {
   if (!confirm(`Resetezi PIN-ul lui ${name}?\nVa putea accesa profilul fără PIN până setează unul nou.`)) return;
   localStorage.removeItem(`anzio_pin_${name}`);
+  localStorage.removeItem(`anzio_pin_remember_${name}`);
   // Remove from Firebase too
   if (AnzioSync.ready) {
     AnzioSync.db.ref('pins/' + name).remove();
@@ -4563,7 +4599,6 @@ function renderCrewGrid() {
           <div class="crew-info">
             <div class="crew-name">${p.country} ${p.name}</div>
             <div class="crew-trait">${p.trait}</div>
-            <span class="crew-family">${p.age} ani</span>
           </div>
         </div>`;
     });
