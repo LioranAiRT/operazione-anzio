@@ -948,11 +948,13 @@
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: rgba(0,0,0,0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(0,0,0,0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       justify-content: center;
       align-items: center;
+      padding: 1rem;
+      overflow-y: auto;
     }
     #user-id-overlay.active {
       display: flex;
@@ -962,16 +964,12 @@
       border: 1px solid rgba(245,158,11,0.3);
       border-radius: 1.2rem;
       padding: 2rem 1.8rem;
-      max-width: 420px;
-      width: 92vw;
-      box-shadow: 0 0 60px rgba(245,158,11,0.15), 0 0 20px rgba(0,0,0,0.5);
+      max-width: 480px;
+      width: 95vw;
+      box-shadow: 0 0 80px rgba(245,158,11,0.12), 0 0 20px rgba(0,0,0,0.5);
       text-align: center;
-    }
-    .user-id-header {
-      margin-bottom: 1.5rem;
-    }
-    .user-id-question {
-      margin-bottom: 1rem;
+      position: relative;
+      overflow: hidden;
     }
     .user-id-options {
       display: flex;
@@ -979,29 +977,125 @@
       gap: 0.5rem;
     }
     .user-id-option {
-      background: rgba(245,158,11,0.08);
-      border: 1px solid rgba(245,158,11,0.2);
+      background: rgba(245,158,11,0.06);
+      border: 1px solid rgba(245,158,11,0.18);
       color: #fcd34d;
       padding: 0.7rem 1rem;
       border-radius: 0.6rem;
       cursor: pointer;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       transition: all 0.2s;
       text-align: left;
     }
     .user-id-option:hover {
-      background: rgba(245,158,11,0.2);
+      background: rgba(245,158,11,0.18);
       border-color: #f59e0b;
       transform: translateX(4px);
     }
     .user-id-option:active {
       transform: scale(0.97);
     }
-    .user-id-fallback {
-      margin-top: 1.2rem;
-      padding-top: 1rem;
-      border-top: 1px solid rgba(245,158,11,0.1);
+
+    /* Quiz entry animation */
+    .id-quiz-enter {
+      animation: idQuizSlideIn 0.4s ease-out;
+    }
+    @keyframes idQuizSlideIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Quiz emblem */
+    .id-quiz-emblem {
+      font-size: 3rem;
+      filter: drop-shadow(0 0 20px rgba(245,158,11,0.4));
+    }
+
+    /* Quiz divider */
+    .id-quiz-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245,158,11,0.25), transparent);
+      margin: 1rem 0;
+    }
+
+    /* Progress bar */
+    .id-quiz-progress-bar {
+      width: 100%;
+      height: 3px;
+      background: rgba(245,158,11,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.8rem;
+    }
+    .id-quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Step info */
+    .id-quiz-step-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.3rem;
+    }
+
+    /* Initials grid */
+    .id-initials-grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+    .id-initial-btn {
+      text-align: center !important;
+      font-size: 1.1rem !important;
+      font-weight: 700 !important;
+      padding: 0.9rem 0.5rem !important;
+      letter-spacing: 0.05em;
+    }
+
+    /* Decode animation */
+    .id-decode-animation {
+      margin-top: 1.5rem;
+    }
+    .id-decode-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #78716c;
+      margin: 0.5rem 0;
+      opacity: 0;
+      animation: idDecodeFade 0.5s ease-out forwards;
+    }
+    @keyframes idDecodeFade {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Reveal glow */
+    .id-reveal-glow {
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 60%);
+      animation: idGlowPulse 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes idGlowPulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Confirm buttons */
+    .id-confirm-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      align-items: center;
     }
 
     /* Propuneri summary & popup styles */
