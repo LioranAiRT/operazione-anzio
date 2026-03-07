@@ -24,6 +24,8 @@ const PEOPLE = [
   { name: 'Antonia', emoji: '🔥', trait: 'La Ribelle Adolescente', country: '🇷🇴', family: 'Duma', age: '16-20' },
   { name: 'Amir', emoji: '🚀', trait: 'L\'Avventuriero / Adventure Boy', country: '🇷🇴', family: 'Duma', age: '10-15' },
   { name: 'Aida', emoji: '🗣️', trait: 'La Chiacchierona (vorbește NON-STOP)', country: '🇷🇴', family: 'Duma', age: '10-15' },
+  // Riki — iubitul Antoniei (agent independent, nu e în familia Duma)
+  { name: 'Riki', emoji: '⚡', trait: 'Il Coraggioso / Tânărul Dârz', country: '🇷🇴', family: 'Iubitul Antoniei', age: '16-20' },
   // Fam. Cochiorca — Dani & Angi
   { name: 'Daniel', emoji: '🇮🇹', trait: 'Italiano Vero / Cripto King', country: '🇮🇹', family: 'Cochiorca — Dani & Angi', age: '30-35' },
   { name: 'Angi', emoji: '💃', trait: 'La Fashionista Ribelle', country: '🇮🇹', family: 'Cochiorca — Dani & Angi', age: '30-35' },
@@ -1905,9 +1907,12 @@ window._anzioSessionValid = false;
 // Session enforcement — re-trigger identity overlay if bypassed via dev tools
 setInterval(() => {
   if (window._anzioSessionValid) return;
-  const overlay = document.getElementById('confirm-identity-overlay');
-  if (overlay && !overlay.classList.contains('active')) {
-    // Session not validated but overlay was closed — re-show
+  const confirmOverlay = document.getElementById('confirm-identity-overlay');
+  const nameOverlay = document.getElementById('user-id-overlay');
+  // Only re-show if both overlays are hidden — don't interrupt name selection in progress
+  const confirmVisible = confirmOverlay && confirmOverlay.classList.contains('active');
+  const nameVisible = nameOverlay && nameOverlay.classList.contains('active');
+  if (!confirmVisible && !nameVisible) {
     showUserIdentification();
   }
 }, 2000);
@@ -4373,6 +4378,7 @@ const FLOATING_MESSAGES = [
   { emoji: '🎵', name: 'Angi', text: 'pune muzică la maxim pe terasă', img: '🔊' },
   { emoji: '🏖️', name: 'Cornel', text: 'instalează umbrela "la fix" cu busolă', img: '🧭' },
   { emoji: '🌊', name: 'Antonia', text: 'provocare: cine stă mai mult sub apă', img: '🤿' },
+  { emoji: '⚡', name: 'Riki', text: 'acceptă orice provocare fără să clipească', img: '💪' },
   { emoji: '🍦', name: 'Cezar', text: 'vrea al treilea gelato, strategia: ochii mari', img: '🥺' },
   { emoji: '📊', name: 'Cristina', text: 'face un Excel cu cheltuielile zilei', img: '💻' },
   { emoji: '🎣', name: 'Ionuț', text: 'a găsit un loc de pescuit "perfect"', img: '🐟' },
@@ -4493,6 +4499,7 @@ const FUN_MESSAGES = [
   { emoji: '🗣️', text: 'Aida va face recap la fiecare seară. Nimeni nu i-a cerut, dar toți vor asculta.', author: 'Serviciul de Informații' },
   { emoji: '💃', text: 'Angi va găsi un beach bar secret pe care "nimeni nu-l știe". Spoiler: toți turiștii sunt acolo.', author: 'Investigații' },
   { emoji: '🔥', text: 'Antonia va declara că e "plictisitor" cel puțin o dată pe zi. Apoi va râde cel mai tare.', author: 'Psihologie Adolescenți' },
+  { emoji: '⚡', text: 'Riki va fi primul care acceptă orice provocare. Curajos? Da. Prudent? Nu. Legendar? Absolut.', author: 'Departamentul Curaj' },
   { emoji: '🦋', text: 'Lidia va dispărea misterios 2 ore și va reveni cu o poveste incredibilă.', author: 'Departamentul Aventură' },
   { emoji: '🍷', text: 'Ionuț va comanda cea mai scumpă sticlă de vin fără să clipească. "Viața e una singură, frate."', author: 'Academia Sommelier' },
   { emoji: '👑', text: 'Cristina va organiza totul. Chiar și lucrurile care nu trebuie organizate.', author: 'Management Department' },
@@ -4656,6 +4663,7 @@ function renderKinshipMap() {
     'Cornel': 'Repara tot. INCLUSIV ce nu e stricat.',
     'Anamaria': 'Gateste mai bine decat orice ristorante din Anzio.',
     'Antonia': '"E plictisitor" → rade cea mai tare din grup.',
+    'Riki': 'Curaj maxim, darzenie infinita. Iubitul Antoniei.',
     'Amir': 'Nu iese din mare. Mai. Niciodata.',
     'Aida': 'Recap zilnic neautorizat. Vorbeste NON-STOP.',
     'Daniel': 'Singurul care vorbeste "adevărata italiana". Allegedly.',
@@ -4679,6 +4687,8 @@ function renderKinshipMap() {
     { id: 'antonia', x: 620, y: 210, emoji: '🔥', name: 'Antonia', color: '#f43f5e', family: 'Duma' },
     { id: 'amir', x: 745, y: 205, emoji: '🚀', name: 'Amir', color: '#f43f5e', family: 'Duma' },
     { id: 'aida', x: 530, y: 220, emoji: '🗣️', name: 'Aida', color: '#f43f5e', family: 'Duma' },
+    // Riki — iubitul Antoniei (agent independent, legat de Antonia)
+    { id: 'riki', x: 635, y: 310, emoji: '⚡', name: 'Riki', color: '#fb923c', family: 'Iubitul Antoniei' },
     // Fam Cochiorca — Daniel & Angi (purple)
     { id: 'daniel', x: 120, y: 490, emoji: '🇮🇹', name: 'Daniel', color: '#a855f7', family: 'Cochiorca' },
     { id: 'angi', x: 70, y: 590, emoji: '💃', name: 'Angi', color: '#a855f7', family: 'Cochiorca' },
@@ -4695,12 +4705,13 @@ function renderKinshipMap() {
 
   // Connections
   const lines = [
-    // Hub spokes — ALL 17 agents connected to ANZIO
+    // Hub spokes — ALL 18 agents connected to ANZIO
     { from: 'hub', to: 'paul', type: 'hub' }, { from: 'hub', to: 'roxana', type: 'hub' },
     { from: 'hub', to: 'adela', type: 'hub' }, { from: 'hub', to: 'cezar', type: 'hub' },
     { from: 'hub', to: 'anamaria', type: 'hub' }, { from: 'hub', to: 'cornel', type: 'hub' },
     { from: 'hub', to: 'antonia', type: 'hub' }, { from: 'hub', to: 'amir', type: 'hub' },
     { from: 'hub', to: 'aida', type: 'hub' },
+    { from: 'hub', to: 'riki', type: 'hub' },
     { from: 'hub', to: 'daniel', type: 'hub' }, { from: 'hub', to: 'angi', type: 'hub' },
     { from: 'hub', to: 'cristina', type: 'hub' }, { from: 'hub', to: 'ionut', type: 'hub' },
     { from: 'hub', to: 'medeea', type: 'hub' },
@@ -4709,6 +4720,7 @@ function renderKinshipMap() {
     // Couples
     { from: 'paul', to: 'roxana', type: 'couple', label: '💍' },
     { from: 'cornel', to: 'anamaria', type: 'couple', label: '💍' },
+    { from: 'riki', to: 'antonia', type: 'couple', label: '❤️' },
     { from: 'daniel', to: 'angi', type: 'couple', label: '❤️' },
     { from: 'cristina', to: 'ionut', type: 'couple', label: '💍' },
     { from: 'madalin', to: 'paula', type: 'couple', label: '❤️' },
@@ -4795,7 +4807,7 @@ function renderKinshipMap() {
       }
     }
     if (n.isHub) {
-      svgNodes += `<text x="${n.x}" y="${n.y + r + 23}" text-anchor="middle" fill="#78716c" font-size="7" font-family="'JetBrains Mono',monospace">17 agenti &#x2022; 5 famiglie &#x2022; 3 paesi</text>`;
+      svgNodes += `<text x="${n.x}" y="${n.y + r + 23}" text-anchor="middle" fill="#78716c" font-size="7" font-family="'JetBrains Mono',monospace">18 agenti &#x2022; 5 famiglie &#x2022; 3 paesi</text>`;
     }
   });
 
@@ -4825,7 +4837,7 @@ function renderKinshipMap() {
     <div class="neural-map-wrapper">
       <div class="text-center mb-4">
         <span class="font-mono text-xs text-stone-600 tracking-wider">&#x1F9E0; MAPPA NEURALE FAMILIARE</span>
-        <p class="text-stone-500 text-xs mt-1 italic">Il network piu complicato del Mediterraneo — 17 nodi, infinite connessioni, zero logica</p>
+        <p class="text-stone-500 text-xs mt-1 italic">Il network piu complicato del Mediterraneo — 18 nodi, infinite connessiuni, zero logica</p>
       </div>
       <div class="neural-svg-container" id="neural-svg-container" style="position:relative;overflow:hidden;touch-action:none;">
         <div id="neural-controls" style="position:absolute;top:8px;right:8px;z-index:20;display:flex;flex-direction:column;gap:4px;pointer-events:auto;">
@@ -4859,7 +4871,7 @@ function renderKinshipMap() {
       </div>
       <div class="neural-hint">🔍 Pinch / scroll pentru zoom · Drag pentru pan · Butoane +/- în colț</div>
       <div class="neural-stats-bar">
-        <span>&#x1F1F7;&#x1F1F4; Romania: 8</span>
+        <span>&#x1F1F7;&#x1F1F4; Romania: 9</span>
         <span>&#x1F1EC;&#x1F1E7; UK: 4</span>
         <span>&#x1F1EE;&#x1F1F9; Italia: 4</span>
         <span>&#x1F476; TBD: 1</span>
