@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operazione Anzio — Manual de Utilizare</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, #0c0a09 0%, #1c1917 50%, #0c0a09 100%);
+      color: #d6d3d1;
+      line-height: 1.7;
+      min-height: 100vh;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      padding: 40px 0 32px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #f59e0b;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .header .subtitle {
+      color: #78716c;
+      font-size: 13px;
+    }
+
+    .header .meta {
+      color: #57534e;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #44403c, transparent);
+      margin: 24px 0;
+    }
+
+    /* ── Sections ── */
+    .section {
+      background: rgba(28, 25, 23, 0.7);
+      border: 1px solid rgba(68, 64, 60, 0.4);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .section h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fcd34d;
+      margin: 12px 0 6px;
+    }
+
+    .section p {
+      font-size: 14px;
+      color: #a8a29e;
+      margin-bottom: 6px;
+    }
+
+    .section ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .section ul li {
+      font-size: 14px;
+      color: #a8a29e;
+      padding: 4px 0 4px 18px;
+      position: relative;
+    }
+
+    .section ul li::before {
+      content: '▸';
+      color: #f59e0b;
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    .hl { color: #fbbf24; font-weight: 600; }
+
+    /* ── Steps ── */
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #0c0a09;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 50%;
+    }
+
+    .step span {
+      font-size: 14px;
+      color: #a8a29e;
+    }
+
+    /* ── Tab Grid ── */
+    .tab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .tab-item {
+      background: rgba(41, 37, 36, 0.5);
+      border: 1px solid rgba(68, 64, 60, 0.3);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .tab-item .emoji { font-size: 20px; }
+    .tab-item .name { font-size: 12px; font-weight: 600; color: #e7e5e4; margin-top: 2px; }
+    .tab-item .desc { font-size: 10px; color: #78716c; margin-top: 2px; }
+
+    /* ── People Grid ── */
+    .people-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .person {
+      background: rgba(41, 37, 36, 0.5);
+      border: 1px solid rgba(68, 64, 60, 0.3);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .person .emoji { font-size: 16px; }
+    .person .name { font-size: 10px; font-weight: 600; color: #e7e5e4; }
+    .person .fam { font-size: 8px; color: #78716c; }
+
+    /* ── HQ Detail ── */
+    .hq-item {
+      background: rgba(41, 37, 36, 0.4);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 6px 0;
+    }
+
+    .hq-item h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fcd34d;
+      margin-bottom: 4px;
+    }
+
+    .hq-item p {
+      font-size: 12px;
+      color: #a8a29e;
+      margin: 0;
+    }
+
+    /* ── CTA ── */
+    .cta {
+      display: block;
+      text-align: center;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #0c0a09;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      border-radius: 12px;
+      text-decoration: none;
+      margin: 24px 0 16px;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 24px 0;
+      color: #57534e;
+      font-size: 11px;
+    }
+
+    /* ── FAQ ── */
+    .faq-q {
+      font-size: 13px;
+      font-weight: 600;
+      color: #d6d3d1;
+      margin-top: 10px;
+    }
+    .faq-a {
+      font-size: 12px;
+      color: #78716c;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">🕵️ Document Clasificat</div>
+    <h1>📖 Manual de Utilizare</h1>
+    <div class="subtitle">Operazione Anzio — Missione 2026</div>
+    <div class="meta">17 operativi • 10 nopți • Anzio, Italia • 17-27 Iunie 2026</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- INTRO -->
+  <div class="section">
+    <h2>🕵️ Ce este Operazione Anzio?</h2>
+    <p>
+      <span class="hl">Operazione Anzio</span> e dashboard-ul oficial al vacanței noastre la Anzio, Italia. 
+      Gândește-te la el ca la un <span class="hl">centru de comandă</span>: planificator zilnic, buget comun, propuneri de activități, 
+      ghid turistic, jocuri de grup, meteo, traduceri în italiană — totul într-un singur loc.
+    </p>
+    <a href="https://anzio.lioran.org" class="cta" style="margin: 16px 0 0;">🚀 Deschide Dashboard-ul</a>
+  </div>
+
+  <!-- FIRST STEPS -->
+  <div class="section">
+    <h2>🔐 Primii Pași</h2>
+    <p>La prima vizită, site-ul te întreabă cine ești:</p>
+    <div class="step"><span class="step-num">1</span><span>Deschide <span class="hl">anzio.lioran.org</span></span></div>
+    <div class="step"><span class="step-num">2</span><span>Apare lista cu numele echipei — <span class="hl">apasă pe numele tău</span></span></div>
+    <div class="step"><span class="step-num">3</span><span>Data viitoare, doar confirmi: <em>"Ești [numele tău]?"</em></span></div>
+    <p style="margin-top: 8px;">
+      <span class="hl">PIN opțional:</span> Poți seta un cod de 4 cifre ca să-ți protejezi sesiunea 
+      dacă altcineva folosește același telefon.
+    </p>
+  </div>
+
+  <!-- NAVIGATION -->
+  <div class="section">
+    <h2>🧭 Navigare — 9 Secțiuni</h2>
+    <p>Dashboard-ul are 9 tab-uri principale:</p>
+    <div class="tab-grid">
+      <div class="tab-item"><div class="emoji">☀️</div><div class="name">Meteo</div><div class="desc">Prognoza 10 zile</div></div>
+      <div class="tab-item"><div class="emoji">👥</div><div class="name">Agenti</div><div class="desc">Profile & familii</div></div>
+      <div class="tab-item"><div class="emoji">📋</div><div class="name">QG (HQ)</div><div class="desc">Centru de comandă</div></div>
+      <div class="tab-item"><div class="emoji">🏥</div><div class="name">Survival</div><div class="desc">Calculator necesități</div></div>
+      <div class="tab-item"><div class="emoji">🕵️</div><div class="name">Intel</div><div class="desc">Informații Anzio</div></div>
+      <div class="tab-item"><div class="emoji">🇮🇹</div><div class="name">Italiano</div><div class="desc">Fraze italiană</div></div>
+      <div class="tab-item"><div class="emoji">🎮</div><div class="name">Giochi</div><div class="desc">Joc „Most Likely"</div></div>
+      <div class="tab-item"><div class="emoji">🗺️</div><div class="name">Guida</div><div class="desc">Ghid turistic</div></div>
+    </div>
+    <div class="tab-grid" style="grid-template-columns: 1fr;">
+      <div class="tab-item"><div class="emoji">🤖</div><div class="name">AI Assistant</div><div class="desc">Asistent virtual inteligent</div></div>
+    </div>
+    <p style="margin-top: 10px;">
+      Pe mobil ai și o <span class="hl">bară de jos</span> cu acces rapid la: Propuneri, Buget, Giochi, Ghid, Notițe.
+    </p>
+  </div>
+
+  <!-- HQ DETAILS -->
+  <div class="section">
+    <h2>📋 Quartiere Generale — Centrul de Comandă</h2>
+    <p>Cea mai importantă secțiune, cu <span class="hl">7 sub-tab-uri</span>:</p>
+
+    <div class="hq-item">
+      <h4>📍 Ghid</h4>
+      <p>Atracții, restaurante, plaje, piețe — tot ce trebuie să știi despre Anzio.</p>
+    </div>
+
+    <div class="hq-item">
+      <h4>📅 Planificator</h4>
+      <p>Plan zilnic pentru cele 10 zile. Adaugă activități, notițe — totul se salvează automat.</p>
+    </div>
+
+    <div class="hq-item">
+      <h4>📝 Notițe</h4>
+      <p>Tablă de notițe rapide pentru toată echipa. Liste de cumpărături, idei, mesaje.</p>
+    </div>
+
+    <div class="hq-item">
+      <h4>🤡 Propuneri</h4>
+      <p>Propune activități pe zile. Votează propunerile altora (like/dislike). Cele mai populare câștigă!</p>
+    </div>
+
+    <div class="hq-item">
+      <h4>💰 Buget</h4>
+      <p>Tracker cheltuieli în EUR, RON sau GBP cu conversie automată. Totaluri pe categorii și per persoană.</p>
+    </div>
+
+    <div class="hq-item">
+      <h4>⚙️ Logistică</h4>
+      <p>Checklist pre-plecare: documente, bagaje, lucruri de făcut. Bifezi ce ai rezolvat.</p>
+    </div>
+
+    <div class="hq-item">
+      <h4>🛡️ Admin</h4>
+      <p>Panou de control (vizibil doar pentru Paul): statistici, export date, broadcast, gestiune.</p>
+    </div>
+  </div>
+
+  <!-- QUESTIONNAIRE -->
+  <div class="section">
+    <h2>📝 Chestionar de Preferințe</h2>
+    <p>
+      Pagină separată unde completezi preferințele tale: mâncare, activități, alergii, program.
+      Datele ajung automat la Paul pentru organizare.
+    </p>
+    <div class="step"><span class="step-num">1</span><span>Deschide chestionarul din dashboard</span></div>
+    <div class="step"><span class="step-num">2</span><span>Dacă ești identificat, mergi direct la formular</span></div>
+    <div class="step"><span class="step-num">3</span><span>Completează și trimite — se salvează și local ca backup</span></div>
+  </div>
+
+  <!-- PWA -->
+  <div class="section">
+    <h2>📱 Instalare pe Telefon</h2>
+    <p>Poți instala site-ul ca <span class="hl">aplicație</span> pe telefon:</p>
+    
+    <h3>iPhone (Safari):</h3>
+    <div class="step"><span class="step-num">1</span><span>Deschide în Safari → butonul Share (⬆️)</span></div>
+    <div class="step"><span class="step-num">2</span><span>„Add to Home Screen" → Done</span></div>
+    
+    <h3>Android (Chrome):</h3>
+    <div class="step"><span class="step-num">1</span><span>Deschide în Chrome → cele 3 puncte (⋮)</span></div>
+    <div class="step"><span class="step-num">2</span><span>„Add to Home screen" sau „Install app"</span></div>
+    
+    <p style="margin-top: 8px;">Se deschide ca aplicație separată, fără bara de adrese! 🎯</p>
+  </div>
+
+  <!-- DATA -->
+  <div class="section">
+    <h2>💾 Despre Datele Tale</h2>
+    <ul>
+      <li>Totul se salvează <span class="hl">local în browser</span> — nu pierzi nimic la refresh</li>
+      <li>Datele sunt pe dispozitivul actual — alt telefon = date noi</li>
+      <li>Nu șterge cache-ul browser-ului, altfel pierzi datele</li>
+      <li>Chestionarul se trimite și online (Google Sheets)</li>
+    </ul>
+  </div>
+
+  <!-- PEOPLE -->
+  <div class="section">
+    <h2>👨‍👩‍👧‍👦 Echipa — 17 Operativi</h2>
+    <div class="people-grid">
+      <div class="person"><div class="emoji">☕</div><div class="name">Paul</div><div class="fam">Soiman</div></div>
+      <div class="person"><div class="emoji">🌺</div><div class="name">Roxana</div><div class="fam">Soiman</div></div>
+      <div class="person"><div class="emoji">🌟</div><div class="name">Adela</div><div class="fam">Soiman</div></div>
+      <div class="person"><div class="emoji">⚔️</div><div class="name">Cezar</div><div class="fam">Soiman</div></div>
+      <div class="person"><div class="emoji">💰</div><div class="name">Ionuț</div><div class="fam">Beta</div></div>
+      <div class="person"><div class="emoji">👑</div><div class="name">Cristina</div><div class="fam">Beta</div></div>
+      <div class="person"><div class="emoji">👶</div><div class="name">Medeea</div><div class="fam">Beta</div></div>
+      <div class="person"><div class="emoji">🦋</div><div class="name">Lidia</div><div class="fam">Cochiorca</div></div>
+      <div class="person"><div class="emoji">🔧</div><div class="name">Cornel</div><div class="fam">Duma</div></div>
+      <div class="person"><div class="emoji">🏡</div><div class="name">Anamaria</div><div class="fam">Duma</div></div>
+      <div class="person"><div class="emoji">🔥</div><div class="name">Antonia</div><div class="fam">Duma</div></div>
+      <div class="person"><div class="emoji">🚀</div><div class="name">Amir</div><div class="fam">Duma</div></div>
+      <div class="person"><div class="emoji">🗣️</div><div class="name">Aida</div><div class="fam">Duma</div></div>
+      <div class="person"><div class="emoji">🇮🇹</div><div class="name">Daniel</div><div class="fam">Cochiorca</div></div>
+      <div class="person"><div class="emoji">💃</div><div class="name">Angi</div><div class="fam">Cochiorca</div></div>
+      <div class="person"><div class="emoji">🏗️</div><div class="name">Madalin</div><div class="fam">Cochiorca</div></div>
+      <div class="person"><div class="emoji">🌸</div><div class="name">Paula</div><div class="fam">Cochiorca</div></div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="section">
+    <h2>❓ Întrebări Frecvente</h2>
+    <div class="faq-q">Am pierdut datele. Ce fac?</div>
+    <div class="faq-a">Deschide din același browser — datele sunt probabil încă acolo.</div>
+    
+    <div class="faq-q">Funcționează pe mai multe dispozitive?</div>
+    <div class="faq-a">Da, dar datele nu se sincronizează — fiecare browser e independent.</div>
+    
+    <div class="faq-q">Am uitat PIN-ul.</div>
+    <div class="faq-a">Scrie-i lui Paul — poate gestiona din panoul Admin.</div>
+    
+    <div class="faq-q">Merge offline?</div>
+    <div class="faq-a">Parțial — dacă l-ai instalat ca aplicație și l-ai deschis o dată, da.</div>
+  </div>
+
+  <!-- CTA -->
+  <a href="https://anzio.lioran.org" class="cta">🚀 Deschide Dashboard-ul</a>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div style="margin-bottom: 8px;">🤌</div>
+    OPERAZIONE ANZIO &bull; MANUAL DE UTILIZARE<br>
+    Construit de The de Soimans Intelligence Agency<br>
+    Powered by ☕ espresso & 🍷 wine
+  </div>
+
+</div>
+
+</body>
+</html>

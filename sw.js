@@ -1,9 +1,11 @@
-const CACHE_NAME = 'anzio-v1';
+const CACHE_NAME = 'anzio-v2';
 const ASSETS = [
   '/',
   '/index.html',
   '/app.js',
   '/manifest.json',
+  '/manual.html',
+  '/questionario.html',
 ];
 
 // Install: cache core assets

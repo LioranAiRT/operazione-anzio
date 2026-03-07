@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual de Utilizare • Operazione Anzio</title>
+  <meta name="description" content="Manual de utilizare pentru dashboard-ul Operazione Anzio 2026">
+  <meta name="theme-color" content="#0c0a09">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            anzio: {
+              night: '#0c0a09',
+              deep: '#1c1917',
+              warm: '#292524',
+              gold: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0c0a09;
+      color: #e7e5e4;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1c1917; }
+    ::-webkit-scrollbar-thumb { background: #44403c; border-radius: 3px; }
+
+    .manual-section {
+      background: rgba(28, 25, 23, 0.6);
+      border: 1px solid rgba(68, 64, 60, 0.4);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .manual-section h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .manual-section p, .manual-section li {
+      color: #a8a29e;
+      line-height: 1.7;
+      font-size: 0.9rem;
+    }
+
+    .manual-section ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .manual-section ul li {
+      padding: 0.35rem 0;
+      padding-left: 1.25rem;
+      position: relative;
+    }
+
+    .manual-section ul li::before {
+      content: '▸';
+      color: #f59e0b;
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #0c0a09;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 50%;
+      margin-right: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 0.5rem 0;
+    }
+
+    .highlight {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .kbd {
+      background: #292524;
+      border: 1px solid #44403c;
+      border-radius: 4px;
+      padding: 0.1rem 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #fbbf24;
+    }
+
+    .tab-preview {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.25rem 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .tab-preview dt {
+      color: #fbbf24;
+      font-weight: 600;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .tab-preview dd {
+      color: #a8a29e;
+      margin: 0;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 0.4rem 0.75rem;
+      color: #a8a29e;
+      text-decoration: none;
+      border-left: 2px solid #44403c;
+      transition: all 0.2s;
+      font-size: 0.85rem;
+    }
+
+    .toc-link:hover {
+      color: #fbbf24;
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #0c0a09;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3);
+    }
+
+    .family-card {
+      background: rgba(41, 37, 36, 0.5);
+      border: 1px solid rgba(68, 64, 60, 0.3);
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .family-card .name {
+      font-weight: 600;
+      color: #e7e5e4;
+      font-size: 0.85rem;
+    }
+
+    .family-card .family {
+      color: #78716c;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    @media print {
+      body { background: white; color: #1a1a1a; }
+      .manual-section { border: 1px solid #ddd; background: #fafafa; }
+      .manual-section h3 { color: #d97706; }
+      .manual-section p, .manual-section li { color: #444; }
+      .back-btn, .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="max-w-3xl mx-auto px-4 py-8 sm:py-16">
+
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <a href="index.html" class="back-btn mb-6 no-print">← Înapoi la Bază</a>
+      <div class="mt-6">
+        <span class="font-mono text-xs text-amber-400 tracking-[0.3em]">DOCUMENT CLASIFICAT</span>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold mt-2 bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 bg-clip-text text-transparent">
+          📖 Manual de Utilizare
+        </h1>
+        <p class="text-stone-500 text-sm mt-2">Operazione Anzio — Missione 2026</p>
+        <p class="text-stone-600 text-xs mt-1 font-mono">Versiune: 1.0 • Ultima actualizare: Iunie 2025</p>
+      </div>
+    </div>
+
+    <!-- Table of Contents -->
+    <div class="manual-section" id="cuprins">
+      <h3>📑 Cuprins</h3>
+      <nav>
+        <a class="toc-link" href="#intro">1. Ce este Operazione Anzio?</a>
+        <a class="toc-link" href="#identitate">2. Sistem de Identitate</a>
+        <a class="toc-link" href="#navigare">3. Navigare în Dashboard</a>
+        <a class="toc-link" href="#tab-meteo">4. ☀️ Meteo</a>
+        <a class="toc-link" href="#tab-agenti">5. 👥 Agenti</a>
+        <a class="toc-link" href="#tab-hq">6. 📋 Quartiere Generale (HQ)</a>
+        <a class="toc-link" href="#tab-survival">7. 🏥 Survival Calculator</a>
+        <a class="toc-link" href="#tab-intel">8. 🕵️ Intel</a>
+        <a class="toc-link" href="#tab-italiano">9. 🇮🇹 Italiano</a>
+        <a class="toc-link" href="#tab-giochi">10. 🎮 Giochi (Most Likely)</a>
+        <a class="toc-link" href="#tab-guida">11. 🗺️ Guida Turistica</a>
+        <a class="toc-link" href="#tab-ai">12. 🤖 AI Assistant</a>
+        <a class="toc-link" href="#chestionar">13. 📝 Chestionar</a>
+        <a class="toc-link" href="#pwa">14. 📱 Instalare pe Telefon (PWA)</a>
+        <a class="toc-link" href="#date">15. 💾 Datele Tale</a>
+        <a class="toc-link" href="#echipa">16. 👨‍👩‍👧‍👦 Echipa</a>
+        <a class="toc-link" href="#faq">17. ❓ Întrebări Frecvente</a>
+      </nav>
+    </div>
+
+    <!-- 1. Intro -->
+    <div class="manual-section" id="intro">
+      <h3>🕵️ 1. Ce este Operazione Anzio?</h3>
+      <p>
+        <span class="highlight">Operazione Anzio</span> este dashboard-ul oficial al vacanței familiei noastre la Anzio, Italia — 
+        <span class="highlight">17-27 Iunie 2026</span>. Gândește-te la el ca la un centru de comandă al misiunii: 
+        17 operativi, 10 nopți, 1 obiectiv — supraviețuirea (și distracția).
+      </p>
+      <p class="mt-2">
+        Aici găsești tot ce ai nevoie: planificator zilnic, buget comun, propuneri de activități, ghid turistic, 
+        jocuri de grup, meteo, traduceri în italiană și multe altele. Totul într-un singur loc, accesibil de pe telefon sau laptop.
+      </p>
+    </div>
+
+    <!-- 2. Identity -->
+    <div class="manual-section" id="identitate">
+      <h3>🔐 2. Sistem de Identitate</h3>
+      <p>La prima vizită, vei fi întrebat cine ești. Alege-ți numele din lista echipei.</p>
+      
+      <div class="mt-3">
+        <div class="step-item">
+          <span class="step-badge">1</span>
+          <span>Deschide site-ul — apare automat overlay-ul cu lista de nume</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">2</span>
+          <span>Apasă pe numele tău — ești identificat pentru această sesiune</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">3</span>
+          <span>La vizitele ulterioare, apare doar un mesaj de confirmare: <em>"Ești [numele tău]?"</em></span>
+        </div>
+      </div>
+
+      <p class="mt-3">
+        <span class="highlight">PIN opțional (Ac de Siguranță):</span> Poți seta un PIN de 4 cifre pentru protecția 
+        sesiunii tale. Dacă altcineva folosește același telefon, va trebui să introducă PIN-ul tău pentru a accesa contul.
+        Setezi PIN-ul din mesajul de confirmare la login.
+      </p>
+    </div>
+
+    <!-- 3. Navigation -->
+    <div class="manual-section" id="navigare">
+      <h3>🧭 3. Navigare în Dashboard</h3>
+      <p>Dashboard-ul are <span class="highlight">9 tab-uri principale</span> în partea de sus a paginii:</p>
+
+      <dl class="tab-preview mt-3">
+        <dt>☀️ Meteo</dt><dd>Prognoza meteo 10 zile</dd>
+        <dt>👥 Agenti</dt><dd>Profile, familii, zone distractive</dd>
+        <dt>📋 QG</dt><dd>Quartiere Generale — centrul de comandă</dd>
+        <dt>🏥 Survival</dt><dd>Calculator de supraviețuire</dd>
+        <dt>🕵️ Intel</dt><dd>Informații inteligente despre Anzio</dd>
+        <dt>🇮🇹 Italiano</dt><dd>Fraze de supraviețuire în italiană</dd>
+        <dt>🎮 Giochi</dt><dd>Jocuri de grup</dd>
+        <dt>🗺️ Guida</dt><dd>Ghid turistic complet</dd>
+        <dt>🤖 AI</dt><dd>Asistent virtual</dd>
+      </dl>
+
+      <p class="mt-3">
+        <span class="highlight">Bara de navigare rapidă (PWA):</span> Pe mobil, ai acces instant la 5 secțiuni folosite frecvent 
+        din bara de jos: Propuneri, Buget, Giochi, Ghid, Notițe.
+      </p>
+    </div>
+
+    <!-- 4. Meteo -->
+    <div class="manual-section" id="tab-meteo">
+      <h3>☀️ 4. Meteo</h3>
+      <p>
+        Afișează prognoza meteo pentru Anzio pe toate cele 10 zile ale misiunii. 
+        Include temperaturi maxime/minime, condiții meteo și recomandări zilnice. 
+        Datele se actualizează automat.
+      </p>
+    </div>
+
+    <!-- 5. Agenti -->
+    <div class="manual-section" id="tab-agenti">
+      <h3>👥 5. Agenti</h3>
+      <p>Secțiunea echipei, cu 4 sub-tab-uri:</p>
+      <ul>
+        <li><span class="highlight">Agenti</span> — Profilul fiecărui operativ: emoji, trait, țara, familia</li>
+        <li><span class="highlight">Mappa Neurale</span> — Harta relațiilor între familii, vizualizare grafică</li>
+        <li><span class="highlight">Fun Zone</span> — Badges, trofee și realizări ale echipei</li>
+        <li><span class="highlight">Motivazione</span> — Mesaje motivaționale și citate inspiraționale italiene</li>
+      </ul>
+    </div>
+
+    <!-- 6. HQ -->
+    <div class="manual-section" id="tab-hq">
+      <h3>📋 6. Quartiere Generale (HQ)</h3>
+      <p>Centrul de comandă al misiunii. Cea mai importantă secțiune, cu <span class="highlight">7 sub-tab-uri</span>:</p>
+      
+      <!-- Ghid -->
+      <div class="mt-4 p-3 rounded-lg" style="background: rgba(41,37,36,0.4);">
+        <h4 class="font-display font-bold text-amber-200 mb-1">📍 Ghid</h4>
+        <p>Ghid turistic local cu atracții (Ruinele Vilei lui Nero, Museo dello Sbarco), restaurante recomandate, plaje, piețe, și sfaturi practice.</p>
+      </div>
+
+      <!-- Planificator -->
+      <div class="mt-3 p-3 rounded-lg" style="background: rgba(41,37,36,0.4);">
+        <h4 class="font-display font-bold text-amber-200 mb-1">📅 Planificator</h4>
+        <p>Planificator zilnic pentru toate cele 10 zile (17-27 Iunie). Poți adăuga activități, notițe și planuri pentru fiecare zi.
+           Datele se salvează automat în browser — nu se pierd la refresh.</p>
+      </div>
+
+      <!-- Notite -->
+      <div class="mt-3 p-3 rounded-lg" style="background: rgba(41,37,36,0.4);">
+        <h4 class="font-display font-bold text-amber-200 mb-1">📝 Notițe</h4>
+        <p>Tablă de notițe rapide. Oricine poate adăuga notițe — utile pentru liste de cumpărături, 
+           idei spontane sau mesaje pentru echipă. Se salvează local.</p>
+      </div>
+
+      <!-- Propuneri -->
+      <div class="mt-3 p-3 rounded-lg" style="background: rgba(41,37,36,0.4);">
+        <h4 class="font-display font-bold text-amber-200 mb-1">🤡 Propuneri</h4>
+        <p>Sistem de propuneri de activități pe zile. Fiecare operativ poate:</p>
+        <ul>
+          <li>Adăuga propuneri pentru oricare zi</li>
+          <li>Vota propunerile altora (like/dislike)</li>
+          <li>Vedea un rezumat pe zile cu cele mai populare activități</li>
+        </ul>
+      </div>
+
+      <!-- Buget -->
+      <div class="mt-3 p-3 rounded-lg" style="background: rgba(41,37,36,0.4);">
+        <h4 class="font-display font-bold text-amber-200 mb-1">💰 Buget</h4>
+        <p>Tracker de buget comun. Poți adăuga cheltuieli în <span class="highlight">EUR, RON sau GBP</span> — 
+           conversia se face automat (1 EUR = 5.09 RON, 1 GBP = 5.87 RON). Afișează totaluri pe categorii și per persoană.</p>
+      </div>
+
+      <!-- Logistica -->
+      <div class="mt-3 p-3 rounded-lg" style="background: rgba(41,37,36,0.4);">
+        <h4 class="font-display font-bold text-amber-200 mb-1">⚙️ Logistică</h4>
+        <p>Checklist de pre-plecare: lucruri de făcut, documente necesare, lucruri de împachetat. 
+           Bifezi pe măsură ce le rezolvi — progresul se salvează automat.</p>
+      </div>
+
+      <!-- Admin -->
+      <div class="mt-3 p-3 rounded-lg" style="background: rgba(41,37,36,0.4);">
+        <h4 class="font-display font-bold text-amber-200 mb-1">🛡️ Admin (doar Paul)</h4>
+        <p>Panou de administrare vizibil doar pentru Paul, protejat cu parolă separată. Include:</p>
+        <ul>
+          <li>Statistici dashboard (utilizatori, date salvate)</li>
+          <li>Vizualizator răspunsuri chestionar</li>
+          <li>Manager propuneri (editare/ștergere)</li>
+          <li>Vedere de ansamblu buget</li>
+          <li>Sistem broadcast (mesaje pentru toți utilizatorii)</li>
+          <li>Export date (JSON)</li>
+          <li>Zona periculoasă (ștergere date)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 7. Survival -->
+    <div class="manual-section" id="tab-survival">
+      <h3>🏥 7. Survival Calculator</h3>
+      <p>
+        Calculator amuzant de supraviețuire pentru vacanță. Calculează cantitățile necesare de: 
+        cremă de soare, apă, gustări, răbdare, Wi-Fi, și alte „necesități" esențiale, 
+        în funcție de numărul de persoane și zile.
+      </p>
+    </div>
+
+    <!-- 8. Intel -->
+    <div class="manual-section" id="tab-intel">
+      <h3>🕵️ 8. Intel</h3>
+      <p>
+        Informații curate despre Anzio — date istorice, curiozități locale, sfaturi de la localnici, 
+        informații practice (transport, urgențe, farmacii). Stilul „dosar secret" face totul mai interesant.
+      </p>
+    </div>
+
+    <!-- 9. Italiano -->
+    <div class="manual-section" id="tab-italiano">
+      <h3>🇮🇹 9. Italiano — Fraze de Supraviețuire</h3>
+      <p>
+        Ghid de italiană de bază organizat pe categorii: salutări, la restaurant, la plajă, urgențe, shopping. 
+        Fiecare frază are traducerea în română și pronunția aproximativă. 
+        Unele au și buton audio pentru a auzi cum se pronunță corect.
+      </p>
+    </div>
+
+    <!-- 10. Giochi -->
+    <div class="manual-section" id="tab-giochi">
+      <h3>🎮 10. Giochi — Most Likely To</h3>
+      <p>
+        Joc de grup „Most Likely To" cu întrebări personalizate pentru echipă. 
+        Apasă pe buton, apare o întrebare aleatorie, și toată lumea votează cine e cel mai probabil. 
+        Perfect pentru seri pe terasă cu un pahar de vin.
+      </p>
+    </div>
+
+    <!-- 11. Guida -->
+    <div class="manual-section" id="tab-guida">
+      <h3>🗺️ 11. Guida Turistica</h3>
+      <p>
+        Ghid turistic complet cu atracții, rute, recomandări de restaurante, plaje, și activități. 
+        Conține linkuri Google Maps, estimări de timp, și recenzii. 
+        Organizat pe categorii pentru acces rapid.
+      </p>
+    </div>
+
+    <!-- 12. AI -->
+    <div class="manual-section" id="tab-ai">
+      <h3>🤖 12. AI Assistant</h3>
+      <p>
+        Asistent virtual inteligent care poate răspunde la întrebări despre Anzio, 
+        poate sugera activități, traduce, și ajuta cu planificarea.
+      </p>
+    </div>
+
+    <!-- 13. Questionnaire -->
+    <div class="manual-section" id="chestionar">
+      <h3>📝 13. Chestionar</h3>
+      <p>
+        Chestionarul de preferințe este pe o pagină separată. Accesează-l din dashboard (link în secțiunea corespunzătoare) 
+        sau direct la <span class="kbd">questionario.html</span>.
+      </p>
+      <div class="mt-3">
+        <div class="step-item">
+          <span class="step-badge">1</span>
+          <span>Dacă ești deja identificat, mergi direct la formular</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">2</span>
+          <span>Dacă nu, alege-ți numele din lista de operativi</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">3</span>
+          <span>Completează preferințele: mâncare, activități, alergii, etc.</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">4</span>
+          <span>Apasă „Trimite" — datele ajung la Paul (admin) automat</span>
+        </div>
+      </div>
+      <p class="mt-2 text-stone-500 text-xs">
+        💡 Răspunsurile se salvează și local — dacă net-ul cade, nu pierzi nimic.
+      </p>
+    </div>
+
+    <!-- 14. PWA -->
+    <div class="manual-section" id="pwa">
+      <h3>📱 14. Instalare pe Telefon (PWA)</h3>
+      <p>Poți instala Operazione Anzio ca aplicație pe telefon:</p>
+      
+      <div class="mt-3">
+        <p class="font-display font-bold text-amber-200 text-sm mb-2">iPhone / Safari:</p>
+        <div class="step-item">
+          <span class="step-badge">1</span>
+          <span>Deschide site-ul în Safari</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">2</span>
+          <span>Apasă butonul Share (⬆️) din bara de jos</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">3</span>
+          <span>Selectează „Add to Home Screen"</span>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <p class="font-display font-bold text-amber-200 text-sm mb-2">Android / Chrome:</p>
+        <div class="step-item">
+          <span class="step-badge">1</span>
+          <span>Deschide site-ul în Chrome</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">2</span>
+          <span>Apasă pe cele 3 puncte (⋮) din dreapta sus</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">3</span>
+          <span>Selectează „Add to Home screen" sau „Install app"</span>
+        </div>
+      </div>
+
+      <p class="mt-3">
+        După instalare, site-ul se deschide ca o aplicație separată (fără bara de adrese), 
+        cu bară de navigare rapidă în partea de jos.
+      </p>
+    </div>
+
+    <!-- 15. Data -->
+    <div class="manual-section" id="date">
+      <h3>💾 15. Datele Tale</h3>
+      <p>
+        Toate datele se salvează <span class="highlight">local în browser</span> (localStorage). 
+        Asta înseamnă:
+      </p>
+      <ul>
+        <li>Datele <strong>nu</strong> se pierd la refresh sau la închiderea browser-ului</li>
+        <li>Datele <strong>sunt</strong> legate de browser-ul și dispozitivul curent</li>
+        <li>Dacă schimbi browser-ul sau telefonul, trebuie să re-introduci datele</li>
+        <li>Ștergerea istoricului browser-ului poate șterge și datele dashboard-ului</li>
+      </ul>
+      <p class="mt-2">
+        <span class="highlight">Ce se salvează:</span> identitatea ta, planificatorul, notițele, propunerile, 
+        bugetul, checklist-ul de logistică, răspunsurile la chestionar, și PIN-ul (dacă l-ai setat).
+      </p>
+    </div>
+
+    <!-- 16. Team -->
+    <div class="manual-section" id="echipa">
+      <h3>👨‍👩‍👧‍👦 16. Echipa — 17 Operativi</h3>
+      <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3">
+        <div class="family-card"><div class="text-lg">☕</div><div class="name">Paul</div><div class="family">Soiman</div></div>
+        <div class="family-card"><div class="text-lg">🌺</div><div class="name">Roxana</div><div class="family">Soiman</div></div>
+        <div class="family-card"><div class="text-lg">🌟</div><div class="name">Adela</div><div class="family">Soiman</div></div>
+        <div class="family-card"><div class="text-lg">⚔️</div><div class="name">Cezar</div><div class="family">Soiman</div></div>
+        <div class="family-card"><div class="text-lg">💰</div><div class="name">Ionuț</div><div class="family">Beta</div></div>
+        <div class="family-card"><div class="text-lg">👑</div><div class="name">Cristina</div><div class="family">Beta</div></div>
+        <div class="family-card"><div class="text-lg">👶</div><div class="name">Medeea</div><div class="family">Beta</div></div>
+        <div class="family-card"><div class="text-lg">🦋</div><div class="name">Lidia</div><div class="family">Cochiorca</div></div>
+        <div class="family-card"><div class="text-lg">🔧</div><div class="name">Cornel</div><div class="family">Duma</div></div>
+        <div class="family-card"><div class="text-lg">🏡</div><div class="name">Anamaria</div><div class="family">Duma</div></div>
+        <div class="family-card"><div class="text-lg">🔥</div><div class="name">Antonia</div><div class="family">Duma</div></div>
+        <div class="family-card"><div class="text-lg">🚀</div><div class="name">Amir</div><div class="family">Duma</div></div>
+        <div class="family-card"><div class="text-lg">🗣️</div><div class="name">Aida</div><div class="family">Duma</div></div>
+        <div class="family-card"><div class="text-lg">🇮🇹</div><div class="name">Daniel</div><div class="family">Cochiorca</div></div>
+        <div class="family-card"><div class="text-lg">💃</div><div class="name">Angi</div><div class="family">Cochiorca</div></div>
+        <div class="family-card"><div class="text-lg">🏗️</div><div class="name">Madalin</div><div class="family">Cochiorca</div></div>
+        <div class="family-card"><div class="text-lg">🌸</div><div class="name">Paula</div><div class="family">Cochiorca</div></div>
+      </div>
+    </div>
+
+    <!-- 17. FAQ -->
+    <div class="manual-section" id="faq">
+      <h3>❓ 17. Întrebări Frecvente</h3>
+      
+      <div class="mt-2">
+        <p class="font-bold text-stone-300 text-sm">Am pierdut datele. Se pot recupera?</p>
+        <p class="text-stone-500 text-sm mb-3">Dacă nu ai șters cache-ul browser-ului, datele sunt încă acolo. Încearcă să deschizi din același browser.</p>
+        
+        <p class="font-bold text-stone-300 text-sm">Pot folosi site-ul pe mai multe dispozitive?</p>
+        <p class="text-stone-500 text-sm mb-3">Da, dar datele nu se sincronizează între dispozitive. Fiecare browser are propriile date.</p>
+        
+        <p class="font-bold text-stone-300 text-sm">Am uitat PIN-ul. Ce fac?</p>
+        <p class="text-stone-500 text-sm mb-3">Contactează-l pe Paul — din panoul Admin poate vedea și gestiona sesiunile.</p>
+        
+        <p class="font-bold text-stone-300 text-sm">Pot accesa site-ul fără internet?</p>
+        <p class="text-stone-500 text-sm mb-3">Parțial — dacă l-ai instalat ca PWA și l-ai deschis cel puțin o dată, unele funcții funcționează offline.</p>
+        
+        <p class="font-bold text-stone-300 text-sm">Cine a făcut site-ul ăsta?</p>
+        <p class="text-stone-500 text-sm">Paul, cu ajutorul unor cantități industriale de cafea și AI. 🤌</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-10 mb-8">
+      <a href="index.html" class="back-btn no-print">← Înapoi la Dashboard</a>
+      <p class="text-stone-600 text-xs mt-6 font-mono">
+        OPERAZIONE ANZIO &bull; MANUAL DE UTILIZARE &bull; v1.0
+      </p>
+    </div>
+
+  </div>
+
+</body>
+</html>
