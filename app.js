@@ -2322,26 +2322,30 @@ function _renderAdminPinManager() {
   const container = document.getElementById('admin-pin-manager');
   if (!container) return;
 
-  const pinUsers = PEOPLE.filter(p => localStorage.getItem(`anzio_pin_${p.name}`));
-  
-  if (pinUsers.length === 0) {
-    container.innerHTML = '<p class="text-stone-600 text-sm font-mono">Niciun utilizator nu are PIN setat.</p>';
-    return;
-  }
+  const pinCount = PEOPLE.filter(p => localStorage.getItem(`anzio_pin_${p.name}`)).length;
 
-  container.innerHTML = pinUsers.map(p => {
-    return `
-      <div style="background:rgba(41,37,36,0.4);border:1px solid rgba(245,158,11,0.06);border-radius:0.5rem;padding:0.7rem 0.9rem;display:flex;justify-content:space-between;align-items:center;">
+  container.innerHTML = `
+    <div style="margin-bottom:0.6rem;display:flex;justify-content:space-between;align-items:center;">
+      <span class="text-stone-400 text-xs font-mono">${pinCount} / ${PEOPLE.length} au PIN setat</span>
+    </div>` +
+    PEOPLE.map(p => {
+      const hasPin = !!localStorage.getItem(`anzio_pin_${p.name}`);
+      return `
+      <div style="background:rgba(41,37,36,0.4);border:1px solid ${hasPin ? 'rgba(245,158,11,0.06)' : 'rgba(120,113,108,0.1)'};border-radius:0.5rem;padding:0.7rem 0.9rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
         <div>
           <span style="font-size:1rem;">${p.emoji}</span>
           <span class="text-stone-200 text-sm font-display font-semibold ml-1">${p.name}</span>
-          <span class="text-stone-600 text-xs font-mono ml-2">PIN: ••••</span>
+          ${hasPin
+            ? '<span class="text-amber-600 text-xs font-mono ml-2">🔐 PIN activ</span>'
+            : '<span class="text-stone-600 text-xs font-mono ml-2">— fără PIN</span>'}
         </div>
-        <button onclick="_adminResetPin('${p.name}')" style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);color:#f87171;padding:0.3rem 0.7rem;border-radius:0.4rem;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='rgba(248,113,113,0.2)'" onmouseout="this.style.background='rgba(248,113,113,0.1)'">
-          🔓 Resetează PIN
-        </button>
+        ${hasPin
+          ? `<button onclick="_adminResetPin('${p.name}')" style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);color:#f87171;padding:0.3rem 0.7rem;border-radius:0.4rem;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='rgba(248,113,113,0.2)'" onmouseout="this.style.background='rgba(248,113,113,0.1)'">
+            🔓 Resetează
+          </button>`
+          : ''}
       </div>`;
-  }).join('');
+    }).join('');
 }
 
 function _adminResetPin(name) {
