@@ -1283,11 +1283,17 @@ function fillTemplate(str) {
 
 // ─── TOAST ─────────────────────────────────────────────────
 
+let _toastTimer = null;
 function showToast(msg) {
   const toast = document.getElementById('toast');
+  if (!toast) return;
   toast.textContent = msg;
+  if (_toastTimer) clearTimeout(_toastTimer);
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2500);
+  _toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    _toastTimer = null;
+  }, 2200);
 }
 
 function copyToClipboard(text) {
@@ -1742,6 +1748,32 @@ function saveNotesData(notes) {
 
 // ── USER IDENTIFICATION — NAME LIST + SESSION CONFIRM ──
 
+// Session validation flag — must be true for page access
+window._anzioSessionValid = false;
+
+// Session enforcement — re-trigger identity overlay if bypassed via dev tools
+setInterval(() => {
+  if (window._anzioSessionValid) return;
+  const overlay = document.getElementById('confirm-identity-overlay');
+  if (overlay && !overlay.classList.contains('active')) {
+    // Session not validated but overlay was closed — re-show
+    showUserIdentification();
+  }
+}, 2000);
+
+// Show/hide main content based on session state
+function _enforceSession(valid) {
+  const main = document.querySelector('main');
+  const pwaNav = document.getElementById('pwa-bottom-nav');
+  if (valid) {
+    if (main) main.style.opacity = '1';
+    if (pwaNav) pwaNav.style.pointerEvents = '';
+  } else {
+    if (main) main.style.opacity = '0.08';
+    if (pwaNav) pwaNav.style.pointerEvents = 'none';
+  }
+}
+
 // Funny confirmation messages (rotated randomly)
 const CONFIRM_GREETINGS = [
   'Agenția noastră te-a detectat!',
@@ -1811,10 +1843,23 @@ function _showNameSelection(message) {
 }
 
 function _selectName(name) {
+  // Check if this name has a PIN set — must verify BEFORE storing username
+  const existingPin = localStorage.getItem(`anzio_pin_${name}`);
+  if (existingPin) {
+    // Store name temporarily so PIN challenge knows who to verify
+    localStorage.setItem('anzio_username', name);
+    closeUserIdOverlay();
+    const person = PEOPLE.find(p => p.name === name);
+    _showPinChallenge(name, person);
+    return;
+  }
+  
   localStorage.setItem('anzio_username', name);
+  window._anzioSessionValid = true;
+  _enforceSession(true);
   closeUserIdOverlay();
   const person = PEOPLE.find(p => p.name === name);
-  showToast(`🌟 Benvenuto, ${name}! ${person ? person.emoji : ''} Identitate confirmată de S.I.A.`);
+  showToast(`🌟 Benvenuto, ${name}! ${person ? person.emoji : ''}`);
   _checkAdminVisibility();
   _showBroadcastBanner();
 }
@@ -1869,6 +1914,8 @@ function _confirmSession() {
   const overlay = document.getElementById('confirm-identity-overlay');
   if (overlay) overlay.classList.remove('active');
   document.body.style.overflow = '';
+  window._anzioSessionValid = true;
+  _enforceSession(true);
   const name = localStorage.getItem('anzio_username');
   showToast(`🤌 Perfetto, ${name}! Buona missione!`);
   _checkAdminVisibility();
@@ -1895,7 +1942,7 @@ function _showPinSetup(name) {
       <div style="font-size:2.5rem;margin-bottom:0.5rem;">🔐</div>
       <h3 class="font-display text-lg font-bold text-amber-300 mb-1">Ac de Siguranță</h3>
       <p class="text-stone-500 text-xs font-mono mb-3">
-        ${hasPin ? 'Ai deja un PIN setat. Poți să-l schimbi sau să-l ștergi.' : 'Setează un PIN secret de 4 cifre. Nimeni nu-l va cunoaște — nici măcar Paul! 😈'}
+        ${hasPin ? 'Ai deja un PIN setat. Poți să-l schimbi sau să-l ștergi.' : 'Setează un PIN secret de 4 cifre. Data viitoare, va trebui introdus ca să accesezi profilul.'}
       </p>
       <div class="id-quiz-divider" style="margin:0.8rem 0;"></div>
       <div style="margin-bottom:1rem;">
@@ -1906,7 +1953,7 @@ function _showPinSetup(name) {
           💾 ${hasPin ? 'Schimbă PIN' : 'Salvează PIN'}
         </button>
         ${hasPin ? `<button class="btn-anzio btn-secondary text-xs" onclick="_removePin('${name}')" style="width:100%;max-width:200px;">🗑️ Șterge PIN</button>` : ''}
-        <button class="btn-anzio btn-secondary text-xs" onclick="_confirmSession()" style="opacity:0.6;">
+        <button class="btn-anzio btn-secondary text-xs" onclick="_showSessionConfirm('${name}')" style="opacity:0.6;">
           ↩ Înapoi
         </button>
       </div>
@@ -1928,21 +1975,26 @@ function _savePin(name) {
     return;
   }
   localStorage.setItem(`anzio_pin_${name}`, pin);
-  showToast('🔐 PIN-ul tău secret a fost salvat! Muhaha! 😈');
-  _confirmSession();
+  showToast('🔐 PIN salvat! De acum, trebuie introdus la fiecare login.');
+  // Go back to session confirm — which will now require the PIN
+  _showSessionConfirm(name);
 }
 
 function _removePin(name) {
   localStorage.removeItem(`anzio_pin_${name}`);
   showToast('🔓 PIN-ul a fost șters. Acces liber!');
-  _confirmSession();
+  _showSessionConfirm(name);
 }
+
+let _pinAttempts = 0;
+const PIN_MAX_ATTEMPTS = 5;
 
 function _showPinChallenge(name, person) {
   const overlay = document.getElementById('confirm-identity-overlay');
   if (!overlay) return;
   overlay.classList.add('active');
   document.body.style.overflow = 'hidden';
+  _pinAttempts = 0;
 
   overlay.innerHTML = `
     <div class="pin-setup-modal">
@@ -1955,13 +2007,17 @@ function _showPinChallenge(name, person) {
         <input type="password" id="pin-challenge-input" class="pin-input-field" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="••••" autocomplete="off" onkeydown="if(event.key==='Enter')_verifyPin('${name}')">
       </div>
       <div id="pin-error" style="color:#f87171;font-size:0.75rem;font-family:'JetBrains Mono',monospace;margin-bottom:0.5rem;display:none;">PIN incorect!</div>
+      <div id="pin-attempts-left" style="color:#78716c;font-size:0.65rem;font-family:'JetBrains Mono',monospace;margin-bottom:0.5rem;"></div>
       <div style="display:flex;flex-direction:column;gap:0.5rem;align-items:center;">
         <button class="btn-anzio btn-primary text-sm" onclick="_verifyPin('${name}')" style="width:100%;max-width:200px;">
           🔓 Verifică
         </button>
-        <button class="btn-not-me" onclick="_switchIdentity()" style="margin-top:0.3rem;">
-          😅 Nu sunt ${name}
+        <button onclick="_switchIdentity()" style="background:none;border:none;color:#57534e;font-family:'JetBrains Mono',monospace;font-size:0.65rem;cursor:pointer;margin-top:0.5rem;">
+          Nu sunt ${name} — schimbă identitatea
         </button>
+        <p style="color:#57534e;font-size:0.65rem;font-family:'JetBrains Mono',monospace;margin-top:0.3rem;text-align:center;">
+          Ai uitat PIN-ul? Contactează-l pe Paul (Admin).
+        </p>
       </div>
     </div>`;
   
@@ -1978,13 +2034,33 @@ function _verifyPin(name) {
   const storedPin = localStorage.getItem(`anzio_pin_${name}`);
   
   if (pin === storedPin) {
-    _confirmSession();
-    showToast(`🔓 PIN corect! Benvenuto, ${name}! 🤌`);
+    _pinAttempts = 0;
+    window._anzioSessionValid = true;
+    _enforceSession(true);
+    const overlay = document.getElementById('confirm-identity-overlay');
+    if (overlay) overlay.classList.remove('active');
+    document.body.style.overflow = '';
+    showToast(`🔓 Benvenuto, ${name}! 🤌`);
+    _checkAdminVisibility();
+    _showBroadcastBanner();
   } else {
+    _pinAttempts++;
+    const remaining = PIN_MAX_ATTEMPTS - _pinAttempts;
     const errorEl = document.getElementById('pin-error');
+    const attemptsEl = document.getElementById('pin-attempts-left');
     if (errorEl) {
       errorEl.style.display = 'block';
       errorEl.textContent = '❌ PIN incorect! Încearcă din nou.';
+    }
+    if (attemptsEl) {
+      attemptsEl.textContent = remaining > 0 ? `${remaining} încercăr${remaining === 1 ? 'e' : 'i'} rămase` : '';
+    }
+    if (_pinAttempts >= PIN_MAX_ATTEMPTS) {
+      // Lock out — force page reload
+      if (errorEl) errorEl.textContent = '🔒 Prea multe încercări! Pagina se va reîncărca.';
+      input.disabled = true;
+      setTimeout(() => location.reload(), 2000);
+      return;
     }
     input.value = '';
     input.focus();
@@ -2072,6 +2148,41 @@ function _renderAdminPanel() {
   _renderAdminProposals();
   _renderAdminBudgetSummary();
   _renderAdminBroadcasts();
+  _renderAdminPinManager();
+}
+
+function _renderAdminPinManager() {
+  const container = document.getElementById('admin-pin-manager');
+  if (!container) return;
+
+  const pinUsers = PEOPLE.filter(p => localStorage.getItem(`anzio_pin_${p.name}`));
+  
+  if (pinUsers.length === 0) {
+    container.innerHTML = '<p class="text-stone-600 text-sm font-mono">Niciun utilizator nu are PIN setat.</p>';
+    return;
+  }
+
+  container.innerHTML = pinUsers.map(p => {
+    return `
+      <div style="background:rgba(41,37,36,0.4);border:1px solid rgba(245,158,11,0.06);border-radius:0.5rem;padding:0.7rem 0.9rem;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <span style="font-size:1rem;">${p.emoji}</span>
+          <span class="text-stone-200 text-sm font-display font-semibold ml-1">${p.name}</span>
+          <span class="text-stone-600 text-xs font-mono ml-2">PIN: ••••</span>
+        </div>
+        <button onclick="_adminResetPin('${p.name}')" style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);color:#f87171;padding:0.3rem 0.7rem;border-radius:0.4rem;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='rgba(248,113,113,0.2)'" onmouseout="this.style.background='rgba(248,113,113,0.1)'">
+          🔓 Resetează PIN
+        </button>
+      </div>`;
+  }).join('');
+}
+
+function _adminResetPin(name) {
+  if (!confirm(`Resetezi PIN-ul lui ${name}?\nVa putea accesa profilul fără PIN până setează unul nou.`)) return;
+  localStorage.removeItem(`anzio_pin_${name}`);
+  _renderAdminPinManager();
+  _renderAdminStats();
+  showToast(`🔓 PIN-ul lui ${name} a fost resetat!`);
 }
 
 function _renderAdminStats() {
@@ -4000,6 +4111,7 @@ function initFloatingMessages() {
 // ─── INIT ──────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
+  _enforceSession(false); // Hide content until authenticated
   showUserIdentification();
   initCountdown();
   initWeather();

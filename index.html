@@ -445,7 +445,7 @@
       position: fixed;
       bottom: 2rem;
       left: 50%;
-      transform: translateX(-50%) translateY(100px);
+      transform: translateX(-50%) translateY(200%);
       background: rgba(28, 25, 23, 0.95);
       backdrop-filter: blur(20px);
       border: 1px solid rgba(245, 158, 11, 0.3);
@@ -455,12 +455,19 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.85rem;
       z-index: 100;
-      transition: transform 0.4s ease;
+      transition: transform 0.4s ease, opacity 0.4s ease, visibility 0s 0.4s;
       pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      max-width: 90vw;
+      text-align: center;
     }
 
     .toast.show {
       transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+      transition: transform 0.4s ease, opacity 0.4s ease, visibility 0s 0s;
     }
 
     /* ═══ PWA BOTTOM NAV BAR ═══ */
@@ -515,8 +522,8 @@
     }
     /* Ensure body has padding for bottom nav */
     body { padding-bottom: 3.8rem; }
-    /* Adjust toast position above bottom nav */
-    .toast { bottom: 5rem; }
+    /* Adjust toast position well above bottom nav */
+    .toast { bottom: 6rem; }
 
     @media (min-width: 1024px) {
       .pwa-bottom-nav { display: none; }
@@ -2486,6 +2493,11 @@
           <div id="budget-empty" class="text-center py-8 text-stone-600 font-mono text-sm">
             Nicio cheltuială încă. Buzunarele sunt pline... deocamdată. 💸
           </div>
+
+          <!-- Local storage notice -->
+          <div style="margin-top:1rem;padding:0.6rem 0.8rem;background:rgba(120,113,108,0.12);border:1px solid rgba(120,113,108,0.2);border-radius:0.5rem;font-size:0.7rem;color:#a8a29e;font-family:'JetBrains Mono',monospace;line-height:1.4;">
+            📱 <strong>Notă:</strong> Datele de buget sunt salvate local, pe fiecare dispozitiv în parte. Cheltuielile adăugate pe telefon nu apar automat pe laptop și invers. Folosește <em>Export WhatsApp</em> pentru a partaja bugetul cu echipa.
+          </div>
         </div>
 
         <!-- ══ TAB: LOGISTICĂ ══ -->
@@ -2622,6 +2634,13 @@
                 <button class="btn-anzio btn-secondary text-xs" onclick="_adminExportBudget()">💰 Export Budget</button>
                 <button class="btn-anzio btn-secondary text-xs" onclick="_adminExportNotes()">📝 Export Notițe</button>
               </div>
+            </div>
+
+            <!-- Admin: PIN Manager -->
+            <div class="mb-6">
+              <h4 class="font-display text-sm font-bold text-amber-300 mb-3 flex items-center gap-2">🔐 Manager PIN-uri (Ac de Siguranță)</h4>
+              <p class="text-stone-500 text-xs font-mono mb-3">Resetează PIN-ul dacă cineva îl uită. După resetare, utilizatorul poate seta un PIN nou la următorul login.</p>
+              <div id="admin-pin-manager" class="space-y-2"></div>
             </div>
 
             <!-- Admin: Danger Zone -->
