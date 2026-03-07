@@ -1597,6 +1597,113 @@ function switchHQTab(tabName) {
   if (tabName === 'admin' && _adminUnlocked) _renderAdminPanel();
 }
 
+// ─── FIREBASE SYNC ─────────────────────────────────────────
+// Real-time data sync across all devices via Firebase Realtime Database.
+// localStorage remains the instant read source; Firebase is the shared truth.
+// If Firebase is not configured, the app runs in offline/localStorage-only mode.
+
+const FIREBASE_CONFIG = {
+  // ── SETUP: paste your Firebase project config here ──
+  // Go to console.firebase.google.com → Create Project → Realtime Database → Create (Test mode)
+  // Then Project Settings → General → Your apps → Add web app → copy config
+  apiKey: '',
+  authDomain: '',
+  databaseURL: '',   // e.g. 'https://your-project-default-rtdb.europe-west1.firebasedatabase.app'
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: ''
+};
+
+const AnzioSync = {
+  db: null,
+  ready: false,
+  _pushing: {},  // tracks keys currently being pushed to avoid echo
+
+  init() {
+    if (typeof firebase === 'undefined') {
+      console.warn('[AnzioSync] Firebase SDK not loaded — offline mode');
+      return;
+    }
+    if (!FIREBASE_CONFIG.databaseURL || FIREBASE_CONFIG.databaseURL === '') {
+      console.warn('[AnzioSync] Firebase not configured — offline mode. Fill in FIREBASE_CONFIG in app.js.');
+      return;
+    }
+    try {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      this.db = firebase.database();
+      this.ready = true;
+      console.log('[AnzioSync] Firebase connected ✓');
+      this.pullAll().then(() => {
+        this.listenAll();
+        console.log('[AnzioSync] Real-time listeners active ✓');
+      });
+    } catch (e) {
+      console.error('[AnzioSync] Firebase init error:', e);
+    }
+  },
+
+  push(key, data) {
+    if (!this.ready) return;
+    this._pushing[key] = true;
+    this.db.ref(key).set(data)
+      .then(() => { setTimeout(() => { delete this._pushing[key]; }, 500); })
+      .catch(e => { delete this._pushing[key]; console.warn(`[AnzioSync] Push ${key} failed:`, e); });
+  },
+
+  async pullAll() {
+    if (!this.ready) return;
+    const syncMap = {
+      notes:     'anzio_notes',
+      planner:   'anzio_planner',
+      propuneri: 'anzio_propuneri',
+      budget:    'anzio_budget',
+      checklist: 'anzio_checklist'
+    };
+    for (const [fbKey, lsKey] of Object.entries(syncMap)) {
+      try {
+        const snap = await this.db.ref(fbKey).once('value');
+        if (snap.exists()) {
+          localStorage.setItem(lsKey, JSON.stringify(snap.val()));
+        }
+      } catch (e) {
+        console.warn(`[AnzioSync] Pull ${fbKey} failed:`, e);
+      }
+    }
+    // Re-render all sections after pulling cloud data
+    AnzioSync._reRenderAll();
+  },
+
+  listenAll() {
+    if (!this.ready) return;
+    const syncMap = {
+      notes:     { local: 'anzio_notes',     render: () => { if (typeof renderNotes === 'function') renderNotes(); } },
+      planner:   { local: 'anzio_planner',   render: () => { if (typeof renderPlannerDay === 'function') renderPlannerDay(); } },
+      propuneri: { local: 'anzio_propuneri',  render: () => { if (typeof renderPropuneri === 'function') renderPropuneri(); } },
+      budget:    { local: 'anzio_budget',     render: () => { if (typeof renderBudget === 'function') renderBudget(); } },
+      checklist: { local: 'anzio_checklist',  render: () => { if (typeof renderChecklist === 'function') renderChecklist(); } }
+    };
+    Object.entries(syncMap).forEach(([fbKey, config]) => {
+      this.db.ref(fbKey).on('value', snap => {
+        // Skip echo from our own push
+        if (this._pushing[fbKey]) return;
+        if (snap.exists()) {
+          localStorage.setItem(config.local, JSON.stringify(snap.val()));
+          config.render();
+        }
+      });
+    });
+  },
+
+  _reRenderAll() {
+    if (typeof renderNotes === 'function') renderNotes();
+    if (typeof renderPlannerDay === 'function') renderPlannerDay();
+    if (typeof renderPropuneri === 'function') renderPropuneri();
+    if (typeof renderBudget === 'function') renderBudget();
+    if (typeof renderChecklist === 'function') renderChecklist();
+  }
+};
+
 // ── PLANNER ──
 
 function getPlannerData() {
@@ -1605,6 +1712,7 @@ function getPlannerData() {
 
 function savePlannerData(data) {
   localStorage.setItem('anzio_planner', JSON.stringify(data));
+  AnzioSync.push('planner', data);
 }
 
 function initPlanner() {
@@ -1685,7 +1793,7 @@ function removePlannerItem(date, category, index) {
 function clearAllPlanner() {
   if (!checkDeletePassword()) return;
   if (confirm('Sigur vrei să ștergi tot planificatorul?')) {
-    localStorage.removeItem('anzio_planner');
+    savePlannerData({});
     renderPlannerDay();
     showToast('🗑️ Planificator resetat!');
   }
@@ -1744,6 +1852,7 @@ function getNotesData() {
 
 function saveNotesData(notes) {
   localStorage.setItem('anzio_notes', JSON.stringify(notes));
+  AnzioSync.push('notes', notes);
 }
 
 // ── USER IDENTIFICATION — NAME LIST + SESSION CONFIRM ──
@@ -2189,10 +2298,10 @@ function _renderAdminStats() {
   const container = document.getElementById('admin-stats');
   if (!container) return;
 
-  const notes = (() => { try { return JSON.parse(localStorage.getItem('anzio_notes') || '[]'); } catch { return []; } })();
-  const proposals = (() => { try { return JSON.parse(localStorage.getItem('anzio_propuneri') || '[]'); } catch { return []; } })();
-  const budget = (() => { try { return JSON.parse(localStorage.getItem('anzio_budget') || '[]'); } catch { return []; } })();
-  const planner = (() => { try { return JSON.parse(localStorage.getItem('anzio_planner') || '{}'); } catch { return {}; } })();
+  const notes = getNotesData();
+  const proposals = getPropuneriData();
+  const budget = getBudgetData();
+  const planner = getPlannerData();
   const questionnaire = (() => { try { return JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}'); } catch { return {}; } })();
   const broadcasts = (() => { try { return JSON.parse(localStorage.getItem('anzio_admin_broadcasts') || '[]'); } catch { return []; } })();
 
@@ -2287,7 +2396,7 @@ function _renderAdminProposals() {
   const container = document.getElementById('admin-proposals');
   if (!container) return;
 
-  const proposals = (() => { try { return JSON.parse(localStorage.getItem('anzio_propuneri') || '[]'); } catch { return []; } })();
+  const proposals = getPropuneriData();
 
   if (proposals.length === 0) {
     container.innerHTML = '<p class="text-stone-600 text-sm font-mono">Nicio propunere încă.</p>';
@@ -2312,9 +2421,9 @@ function _renderAdminProposals() {
 
 function _adminDeleteProposal(index) {
   if (!confirm('Ștergi această propunere?')) return;
-  const data = (() => { try { return JSON.parse(localStorage.getItem('anzio_propuneri') || '[]'); } catch { return []; } })();
+  const data = getPropuneriData();
   data.splice(index, 1);
-  localStorage.setItem('anzio_propuneri', JSON.stringify(data));
+  savePropuneriData(data);
   _renderAdminProposals();
   _renderAdminStats();
   showToast('🗑️ Propunere ștearsă.');
@@ -2324,7 +2433,7 @@ function _renderAdminBudgetSummary() {
   const container = document.getElementById('admin-budget-summary');
   if (!container) return;
 
-  const budget = (() => { try { return JSON.parse(localStorage.getItem('anzio_budget') || '[]'); } catch { return []; } })();
+  const budget = getBudgetData();
 
   if (budget.length === 0) {
     container.innerHTML = '<p class="text-stone-600 text-sm font-mono">Nicio intrare în budget.</p>';
@@ -2413,11 +2522,11 @@ function _adminDeleteBroadcast(index) {
 
 function _adminExportAll() {
   const allData = {
-    planner: JSON.parse(localStorage.getItem('anzio_planner') || '{}'),
-    notes: JSON.parse(localStorage.getItem('anzio_notes') || '[]'),
-    propuneri: JSON.parse(localStorage.getItem('anzio_propuneri') || '[]'),
-    budget: JSON.parse(localStorage.getItem('anzio_budget') || '[]'),
-    checklist: JSON.parse(localStorage.getItem('anzio_checklist') || '{}'),
+    planner: getPlannerData(),
+    notes: getNotesData(),
+    propuneri: getPropuneriData(),
+    budget: getBudgetData(),
+    checklist: getChecklistData(),
     questionnaire: JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}'),
     broadcasts: JSON.parse(localStorage.getItem('anzio_admin_broadcasts') || '[]'),
     exported: new Date().toISOString(),
@@ -2431,12 +2540,12 @@ function _adminExportQuestionnaire() {
 }
 
 function _adminExportBudget() {
-  const data = JSON.parse(localStorage.getItem('anzio_budget') || '[]');
+  const data = getBudgetData();
   _downloadJSON(data, 'anzio-budget');
 }
 
 function _adminExportNotes() {
-  const data = JSON.parse(localStorage.getItem('anzio_notes') || '[]');
+  const data = getNotesData();
   _downloadJSON(data, 'anzio-notes');
 }
 
@@ -2602,10 +2711,15 @@ function getChecklistData() {
   try { return JSON.parse(localStorage.getItem('anzio_checklist') || '{}'); } catch { return {}; }
 }
 
+function saveChecklistData(data) {
+  localStorage.setItem('anzio_checklist', JSON.stringify(data));
+  AnzioSync.push('checklist', data);
+}
+
 function toggleChecklistItem(index) {
   const data = getChecklistData();
   data[index] = !data[index];
-  localStorage.setItem('anzio_checklist', JSON.stringify(data));
+  saveChecklistData(data);
   renderChecklist();
 }
 
@@ -2631,6 +2745,7 @@ function getPropuneriData() {
 
 function savePropuneriData(data) {
   localStorage.setItem('anzio_propuneri', JSON.stringify(data));
+  AnzioSync.push('propuneri', data);
 }
 
 function addPropunere(text, category, dayLabel) {
@@ -2917,6 +3032,7 @@ function getBudgetData() {
 
 function saveBudgetData(data) {
   localStorage.setItem('anzio_budget', JSON.stringify(data));
+  AnzioSync.push('budget', data);
 }
 
 const BUDGET_RATE_EUR = 5.0941; // BNR: 1 EUR = 5.0941 LEI
@@ -2977,7 +3093,7 @@ function removeBudgetItem(itemId) {
 function clearAllBudget() {
   if (!checkDeletePassword()) return;
   if (confirm('Sigur vrei să ștergi TOT bugetul? Toate cheltuielile vor dispărea!')) {
-    localStorage.removeItem('anzio_budget');
+    saveBudgetData([]);
     renderBudget();
     showToast('🗑️ Buget resetat!');
   }
@@ -3137,37 +3253,39 @@ function updateSurvival() {
   document.getElementById('val-sea').textContent = sea;
   document.getElementById('val-pasta').textContent = pasta;
 
-  // Calculate survival (fun formula)
-  let score = 100;
+  // ── Calculate survival score ──
+  // Base: 35. Each slider adds/subtracts significantly.
+  // Table-based = predictable, dramatic, each slider matters.
+  let score = 35;
 
-  // Wine: good up to 3, diminishing after, bad after 7
-  if (wine <= 3) score += wine * 3;
-  else if (wine <= 6) score -= (wine - 3) * 5;
-  else score -= (wine - 3) * 8;
+  // Wine (0-10): sweet spot 2-3, 0 is suspicious, 7+ is disaster
+  const wineScores = [-8, 5, 14, 16, 10, 3, -6, -16, -28, -38, -48];
+  score += wineScores[Math.min(wine, 10)] ?? -48;
 
-  // Espresso: sweet spot at 2-4, good up to 6
-  if (espresso >= 2 && espresso <= 4) score += 12;
-  else if (espresso >= 5 && espresso <= 6) score += 5;
-  else if (espresso > 6) score -= (espresso - 6) * 6;
-  else if (espresso === 1) score -= 5;
-  else if (espresso === 0) score -= 20; // no espresso = disaster
+  // Espresso (0-10): sweet spot 2-4, zero = catastrophe, 7+ = cardiac
+  const espressoScores = [-28, -10, 16, 16, 14, 6, -4, -16, -28, -38, -46];
+  score += espressoScores[Math.min(espresso, 10)] ?? -46;
 
-  // Sleep: 6-8 is ideal
-  if (sleep >= 6 && sleep <= 8) score += 15;
-  else if (sleep >= 4) score -= (6 - sleep) * 5;
-  else score -= (6 - sleep) * 8;
+  // Sleep (0-12): sweet spot 7-8, below 3 = zombie mode
+  const sleepScores = [-42, -35, -28, -18, -10, -2, 10, 18, 16, 10, 6, 3, 2];
+  score += sleepScores[Math.min(sleep, 12)] ?? 2;
 
-  // Sea: good for you, up to 6h
-  if (sea <= 6) score += sea * 3;
-  else score += 18 - (sea - 6) * 4; // sunburn risk
+  // Sea (0-6): sweet spot 2-4, 0 = why are you at the coast?
+  const seaScores = [-8, 4, 12, 16, 12, 4, -6];
+  score += seaScores[Math.min(sea, 6)] ?? -6;
 
-  // Pasta: 2-3 is ideal, more is... also fine actually
-  if (pasta >= 2 && pasta <= 4) score += 8;
-  else if (pasta > 4) score -= (pasta - 4) * 3;
-  else if (pasta === 0) score -= 15; // why are you even in Italy
+  // Pasta (0-8): sweet spot 2-3, zero = crime, 7+ = food coma
+  const pastaScores = [-18, -4, 14, 18, 10, -4, -14, -26, -38];
+  score += pastaScores[Math.min(pasta, 8)] ?? -38;
+
+  // Combo bonuses/penalties
+  if (wine > 4 && sleep < 5) score -= 8;   // hangover + no sleep
+  if (espresso > 5 && sleep < 4) score -= 10; // caffeine + insomnia
+  if (wine === 0 && pasta === 0) score -= 10;  // why are you in Italy?
+  if (espresso >= 2 && espresso <= 4 && sleep >= 6 && pasta >= 2) score += 5; // balanced life
 
   // Clamp
-  score = Math.max(5, Math.min(99, score));
+  score = Math.max(3, Math.min(99, score));
 
   // Update gauge
   const pctEl = document.getElementById('survival-pct');
@@ -3190,20 +3308,36 @@ function updateSurvival() {
 
   // Generate warnings
   const warnings = [];
-  if (wine > 5) warnings.push({ type: '⚠️', text: 'Consumul de vino departe livello raccomandat per la vacanza', color: 'text-red-400' });
+  if (wine >= 8) warnings.push({ type: '🚨', text: `${wine} pahare de vino?! Fegato in PERICOLO. Chiama un dottore domani.`, color: 'text-red-400' });
+  else if (wine >= 6) warnings.push({ type: '⚠️', text: 'Consumul de vino supera livello raccomandat. Responsabilità zero.', color: 'text-orange-400' });
+  else if (wine >= 4) warnings.push({ type: '🟡', text: 'Vino intake: elevato ma ancora accettabile per standard italiano.', color: 'text-yellow-400' });
+  else if (wine >= 2) warnings.push({ type: '✅', text: 'Doza di vino: perfettamente bilanciata. Un italiano aprobar.', color: 'text-emerald-400' });
   if (wine === 0) warnings.push({ type: '🤔', text: 'Zero vino? Ma sei sicuro che vai in Italia?', color: 'text-yellow-400' });
-  if (espresso > 6) warnings.push({ type: '⚠️', text: `${espresso} espresso detectați. Battito cardiaco: preoccupante. Forse troppo.`, color: 'text-orange-400' });
+
   if (espresso === 0) warnings.push({ type: '🚨', text: 'ZERO ESPRESSO?! Missione compromessa. Abort abort. Disastro.', color: 'text-red-400' });
-  if (espresso >= 2 && espresso <= 4) warnings.push({ type: '✅', text: 'Toleranță espresso: nella norma italiana accettabile', color: 'text-emerald-400' });
-  if (sleep < 4) warnings.push({ type: '⚠️', text: 'Risc de dezbateri filosofice dopo le 2 di notte: CRITICO', color: 'text-red-400' });
-  if (sleep >= 7) warnings.push({ type: '✅', text: 'Programma sonno: sospettosamente sano per una vacanza', color: 'text-emerald-400' });
+  else if (espresso === 1) warnings.push({ type: '⚠️', text: 'Un singur espresso? Insulto per la cultura italiana.', color: 'text-orange-400' });
+  else if (espresso >= 2 && espresso <= 4) warnings.push({ type: '✅', text: 'Toleranță espresso: nella norma italiana accettabile.', color: 'text-emerald-400' });
+  else if (espresso >= 7) warnings.push({ type: '🚨', text: `${espresso} espresso detectați. Battito cardiaco: PERICOLOSO. Troppo caffè!`, color: 'text-red-400' });
+  else if (espresso >= 5) warnings.push({ type: '⚠️', text: `${espresso} espresso — nivel ridicat. Mâinile tremură deja?`, color: 'text-orange-400' });
+
+  if (sleep <= 2) warnings.push({ type: '🚨', text: `${sleep}h de somn?! Zombie mode activat. Nu ești om, ești un cadavru ambulant.`, color: 'text-red-400' });
+  else if (sleep <= 4) warnings.push({ type: '⚠️', text: `Doar ${sleep}h de somn — risc de dezbateri filozofice inutile dopo le 2 di notte.`, color: 'text-orange-400' });
+  else if (sleep >= 7 && sleep <= 8) warnings.push({ type: '✅', text: 'Programma sonno: sospettosamente sano per una vacanza. Bravo!', color: 'text-emerald-400' });
+  else if (sleep >= 10) warnings.push({ type: '🤔', text: `${sleep}h de somn? Ești în vacanță, nu în hibernare.`, color: 'text-yellow-400' });
+
   if (sea >= 5) warnings.push({ type: '⚠️', text: 'Probabilitate di scottatura: RIDICATĂ. Aloe vera e cremă SPF 50, subito.', color: 'text-orange-400' });
-  if (sea >= 2 && sea <= 4) warnings.push({ type: '✅', text: 'Expunere al mare: doză optimală de vitamina D e relax', color: 'text-emerald-400' });
-  if (pasta > 5) warnings.push({ type: '⚠️', text: `Sovraccarico pasta detectat (${pasta} porzioni). Cintura in pericolo.`, color: 'text-orange-400' });
-  if (pasta >= 2 && pasta <= 4) warnings.push({ type: '✅', text: 'Intake di pasta: perfettamente italiano', color: 'text-emerald-400' });
+  else if (sea >= 2 && sea <= 4) warnings.push({ type: '✅', text: 'Expunere al mare: doză optimală de vitamina D e relax.', color: 'text-emerald-400' });
+  if (sea === 0) warnings.push({ type: '😱', text: 'Zero ore la mare? Ești la COASTĂ. Ieși din cameră!', color: 'text-red-400' });
+
+  if (pasta >= 7) warnings.push({ type: '🚨', text: `${pasta} porzioni di pasta?! Cintura esplode. Stomacul capitulează. Coma alimentară iminentă.`, color: 'text-red-400' });
+  else if (pasta >= 5) warnings.push({ type: '⚠️', text: `Sovraccarico pasta detectat (${pasta} porzioni). Cintura in pericolo serios.`, color: 'text-orange-400' });
+  else if (pasta >= 2 && pasta <= 3) warnings.push({ type: '✅', text: 'Intake di pasta: perfettamente italiano. Bravo agente!', color: 'text-emerald-400' });
   if (pasta === 0) warnings.push({ type: '😱', text: 'ZERO pasta in Italia? Questo è un crimine. Un CRIMINE.', color: 'text-red-400' });
-  if (wine > 3 && sleep < 5) warnings.push({ type: '🟡', text: 'Raportul vino-sonno: territorio pericoloso', color: 'text-yellow-400' });
-  if (espresso > 5 && sleep < 4) warnings.push({ type: '🔴', text: 'Caffeina + zero sonno = monologuri filozofice inarrestabili la ora 3', color: 'text-red-400' });
+
+  // Combo warnings
+  if (wine > 4 && sleep < 5) warnings.push({ type: '🔴', text: 'Raportul vino-sonno: catastrofal. Hangover-ul va fi LEGENDAR.', color: 'text-red-400' });
+  if (espresso > 5 && sleep < 4) warnings.push({ type: '🔴', text: 'Caffeina + zero sonno = monologuri filozofice inarrestabili la ora 3.', color: 'text-red-400' });
+  if (wine === 0 && pasta === 0 && espresso === 0) warnings.push({ type: '💀', text: 'Zero vin, zero paste, zero cafea. De ce mai mergi în Italia?!', color: 'text-red-400' });
 
   const warningsEl = document.getElementById('survival-warnings');
   warningsEl.innerHTML = warnings.map(w =>
@@ -4111,6 +4245,7 @@ function initFloatingMessages() {
 // ─── INIT ──────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
+  AnzioSync.init(); // Firebase sync — pull cloud data, start real-time listeners
   _enforceSession(false); // Hide content until authenticated
   showUserIdentification();
   initCountdown();

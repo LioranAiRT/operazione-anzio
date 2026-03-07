@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anzio-v2';
+const CACHE_NAME = 'anzio-v3';
 const ASSETS = [
   '/',
   '/index.html',
