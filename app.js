@@ -1587,6 +1587,7 @@ function switchHQTab(tabName) {
   if (tabName === 'notes') renderNotes();
   if (tabName === 'logistics') renderChecklist();
   if (tabName === 'propuneri') renderPropuneri();
+  if (tabName === 'budget') renderBudget();
 }
 
 // ── PLANNER ──
@@ -1665,6 +1666,7 @@ function addPlannerItem(date, category) {
 }
 
 function removePlannerItem(date, category, index) {
+  if (!checkDeletePassword()) return;
   const data = getPlannerData();
   if (data[date] && data[date][category]) {
     data[date][category].splice(index, 1);
@@ -1674,6 +1676,7 @@ function removePlannerItem(date, category, index) {
 }
 
 function clearAllPlanner() {
+  if (!checkDeletePassword()) return;
   if (confirm('Sigur vrei să ștergi tot planificatorul?')) {
     localStorage.removeItem('anzio_planner');
     renderPlannerDay();
@@ -1711,6 +1714,15 @@ function exportPlannerWhatsApp() {
   copyToClipboard(text);
 }
 
+function checkDeletePassword() {
+  const pw = prompt('🔐 Introdu parola de ștergere:');
+  if (pw !== '72526') {
+    if (pw !== null) showToast('🚫 Parolă greșită! Nice try, agente.');
+    return false;
+  }
+  return true;
+}
+
 function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str;
@@ -1727,13 +1739,104 @@ function saveNotesData(notes) {
   localStorage.setItem('anzio_notes', JSON.stringify(notes));
 }
 
+// ── USER IDENTIFICATION QUIZ ──
+
+const USER_ID_QUESTIONS = [
+  { name: 'Paul', q: 'Câte espresso-uri pe zi e "minimum vital"?', options: ['1-2', '3-4', '5+', 'Nu beau cafea'], answer: 2 },
+  { name: 'Roxana', q: 'Care e cel mai important lucru în bagaj?', options: ['Cremă solară', 'Planificatorul', 'Pantofi eleganți', 'Snackuri'], answer: 1 },
+  { name: 'Adela', q: 'Ce faci prima dată dimineața?', options: ['Dorm mai mult', 'Verific telefonul', 'Îmi fac patul', 'Cer mâncare'], answer: 2 },
+  { name: 'Cezar', q: 'Cum reacționezi când cineva te provoacă?', options: ['Fug', 'Accept provocarea!', 'Ignor', 'Plâng'], answer: 1 },
+  { name: 'Ionuț', q: 'Care e motto-ul tău de viață?', options: ['Work hard, play hard', 'Hustle never stops', 'Relaxé', 'YOLO'], answer: 1 },
+  { name: 'Cristina', q: 'Ce preferi: ceai sau cafea?', options: ['Tea, obviously 🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'Cafea neagră', 'Cappuccino', 'Apă plată'], answer: 0 },
+  { name: 'Medeea', q: 'Ce e cel mai important la 1 an?', options: ['Jucării', 'Părinții', 'Mâncare', 'Somn'], answer: 3 },
+  { name: 'Lidia', q: 'Freedom means...', options: ['Travel solo', 'No rules', 'Explore everything', 'All of the above'], answer: 3 },
+  { name: 'Cornel', q: 'Dacă ceva se strică...', options: ['Sun la service', 'Repar eu!', 'Ignor', 'Cumpăr altul'], answer: 1 },
+  { name: 'Anamaria', q: 'Gătitul e...', options: ['Corvoadă', 'Plăcere absolută', 'Necesară', 'Doar când am chef'], answer: 1 },
+  { name: 'Antonia', q: 'Muzica preferată la plajă?', options: ['Pop commercial', 'Trap / Hip-hop', 'Rock', 'Liniște'], answer: 1 },
+  { name: 'Amir', q: 'Ce faci primul la mare?', options: ['Mă bronzez', 'Sar în valuri!', 'Construiesc în nisip', 'Stau pe telefon'], answer: 1 },
+  { name: 'Aida', q: 'Cât de mult vorbești pe zi?', options: ['Puțin', 'Normal', 'Mult', 'NON-STOP, fără pauză!'], answer: 3 },
+  { name: 'Daniel', q: 'Italia e...', options: ['Frumoasă', 'Acasă!', 'Doar pentru vacanță', 'Overrated'], answer: 1 },
+  { name: 'Angi', q: 'Ce nu lipsește NICIODATĂ din geantă?', options: ['Cartea', 'Oglinda', 'Rujul', 'Telefonul'], answer: 2 },
+  { name: 'Madalin', q: 'Preferi să...', options: ['Vorbesc mult', 'Fac treaba în liniște', 'Conduc discuția', 'Ascult muzică'], answer: 1 },
+  { name: 'Paula', q: 'Echilibrul interior vine din...', options: ['Shopping', 'Meditație și liniște', 'Socializare', 'Sport extrem'], answer: 1 },
+];
+
+function showUserIdentification() {
+  if (localStorage.getItem('anzio_username')) return;
+
+  const idx = Math.floor(Math.random() * USER_ID_QUESTIONS.length);
+  const q = USER_ID_QUESTIONS[idx];
+
+  let overlay = document.getElementById('user-id-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'user-id-overlay';
+    document.body.appendChild(overlay);
+  }
+
+  overlay.innerHTML = `
+    <div class="user-id-modal">
+      <div class="user-id-header">
+        <span style="font-size:2.5rem;">🔐</span>
+        <h2 class="font-display text-xl font-bold text-amber-300 mt-2">SECURITY CLEARANCE</h2>
+        <p class="text-stone-500 text-xs font-mono mt-1">Identifică-te, agente. Doar membrii Operazione Anzio au acces.</p>
+      </div>
+      <div class="user-id-question">
+        <p class="text-stone-300 text-sm mb-4 font-display">🧠 ${q.q}</p>
+        <div class="user-id-options">
+          ${q.options.map((opt, i) => `<button class="user-id-option" onclick="checkUserIdAnswer(${idx}, ${i})">${opt}</button>`).join('')}
+        </div>
+      </div>
+      <div class="user-id-fallback" style="display:none;">
+        <p class="text-stone-600 text-xs font-mono mb-2">Nu te regăsești? Selectează manual:</p>
+        <select id="user-id-manual-select" class="hq-input" style="width:100%;font-size:0.85rem;padding:0.5rem;">
+          <option value="">— Alege agentul —</option>
+          ${PEOPLE.map(p => `<option value="${p.name}">${p.emoji} ${p.name} — ${p.trait}</option>`).join('')}
+        </select>
+        <button class="btn-anzio btn-primary text-sm mt-3" style="width:100%;" onclick="manualUserSelect()">✔️ Confirmă Identitatea</button>
+      </div>
+    </div>
+  `;
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function checkUserIdAnswer(questionIdx, answerIdx) {
+  const q = USER_ID_QUESTIONS[questionIdx];
+  if (answerIdx === q.answer) {
+    localStorage.setItem('anzio_username', q.name);
+    closeUserIdOverlay();
+    showToast('🌟 Benvenuto, ' + q.name + '! Identitate confirmată.');
+  } else {
+    showToast('🤔 Răspuns greșit... dar nu-i nimic. Alege manual!');
+    const fallback = document.querySelector('.user-id-fallback');
+    if (fallback) fallback.style.display = 'block';
+  }
+}
+
+function manualUserSelect() {
+  const select = document.getElementById('user-id-manual-select');
+  if (!select || !select.value) {
+    showToast('⚠️ Alege un agent din listă!');
+    return;
+  }
+  localStorage.setItem('anzio_username', select.value);
+  closeUserIdOverlay();
+  showToast('🌟 Benvenuto, ' + select.value + '! Acces acordat.');
+}
+
+function closeUserIdOverlay() {
+  const overlay = document.getElementById('user-id-overlay');
+  if (overlay) overlay.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
 function getUsername() {
   let name = localStorage.getItem('anzio_username');
   if (!name) {
-    name = prompt('Come ti chiami, agente? (Numele tău pentru notițe & propuneri)');
-    if (name && name.trim()) {
-      localStorage.setItem('anzio_username', name.trim());
-    } else {
+    showUserIdentification();
+    name = localStorage.getItem('anzio_username');
+    if (!name) {
       name = 'Agente Anonim';
     }
   }
@@ -1760,6 +1863,7 @@ function addNote() {
 }
 
 function removeNote(index) {
+  if (!checkDeletePassword()) return;
   const notes = getNotesData();
   notes.splice(index, 1);
   saveNotesData(notes);
@@ -1880,13 +1984,19 @@ function savePropuneriData(data) {
 function addPropunere(text, category, dayLabel) {
   const author = getUsername();
   const propuneri = getPropuneriData();
-  // Avoid exact duplicates
-  if (propuneri.some(p => p.text === text && p.author === author)) {
-    showToast('⚠️ Propunerea asta există deja!');
+  // Check for exact same text + author + day + category (true duplicate)
+  const existingIdx = propuneri.findIndex(p => p.text === text && p.author === author && p.day === (dayLabel || '') && p.category === (category || ''));
+  if (existingIdx !== -1) {
+    if (!confirm('⚠️ Ai deja propunerea asta!\n\n„' + text + '"\n\nVrei să o actualizezi? (voturile se păstrează)')) {
+      return;
+    }
+    propuneri[existingIdx].time = new Date().toLocaleString('ro-RO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    savePropuneriData(propuneri);
+    showToast('🔄 Propunere actualizată! Voturile rămân.');
     return;
   }
   propuneri.unshift({
-    id: Date.now(),
+    id: Date.now() + Math.floor(Math.random() * 1000),
     text: text,
     category: category || '',
     day: dayLabel || '',
@@ -1908,12 +2018,26 @@ function addPropunereManual() {
 }
 
 function removePropunere(propId) {
+  if (!checkDeletePassword()) {
+    const funnyMessages = [
+      'Ha Ha Hoooooooo... tu chiar credeai că faci ce vrei? 🤡',
+      'Nice try! Propunerea rămâne. PE VECI. 😈',
+      'Ctrl+Z nu funcționează aici, amico! 🇮🇹',
+      'Ștergerea e un mit, ca și dieta la all-inclusive. 🍝',
+      'Acest buton e doar de decor. Ca tine la plajă. 🏖️',
+      'Nope! Odată propus, mereu expus! 🤣',
+      'Hahahaha! Credeai că scapi? La Anzio nu se uită nimic! 🌊'
+    ];
+    showToast(funnyMessages[Math.floor(Math.random() * funnyMessages.length)]);
+    return;
+  }
   const propuneri = getPropuneriData();
   const idx = propuneri.findIndex(p => p.id === propId);
   if (idx !== -1) {
     propuneri.splice(idx, 1);
     savePropuneriData(propuneri);
     renderPropuneri();
+    showToast('🗑️ Propunere ștearsă!');
   }
 }
 
@@ -1958,36 +2082,131 @@ function renderPropuneri() {
   }
   if (empty) empty.classList.add('hidden');
 
-  const sorted = [...propuneri].sort((a, b) => {
+  const catIcons = { activities: '🏖️', menu: '🍝', wakeup: '⏰', transport: '🚗', manual: '💡' };
+
+  // Group by day
+  const grouped = {};
+  const noDay = [];
+  propuneri.forEach(p => {
+    if (p.day) {
+      if (!grouped[p.day]) grouped[p.day] = [];
+      grouped[p.day].push(p);
+    } else {
+      noDay.push(p);
+    }
+  });
+
+  // Sort day keys by number extracted from label
+  const dayKeys = Object.keys(grouped).sort((a, b) => {
+    const na = parseInt(a) || 0;
+    const nb = parseInt(b) || 0;
+    return na - nb;
+  });
+
+  let html = '<div class="propuneri-summary">';
+  html += '<div class="text-stone-400 text-xs font-mono mb-3">📊 Sumar propuneri — click pe o zi pentru detalii</div>';
+
+  dayKeys.forEach(day => {
+    const items = grouped[day];
+    const totalScore = items.reduce((s, p) => s + getPropunereScore(p), 0);
+    const authors = [...new Set(items.map(p => p.author || '?'))];
+    const topItem = [...items].sort((a, b) => getPropunereScore(b) - getPropunereScore(a))[0];
+    html += `<div class="propuneri-summary-card" onclick="openPropuneriPopup('${escapeHtml(day)}')">
+      <div class="propuneri-summary-header">
+        <span class="propuneri-summary-day">📆 ${escapeHtml(day)}</span>
+        <span class="propuneri-summary-count">${items.length} propuner${items.length === 1 ? 'e' : 'i'}</span>
+      </div>
+      <div class="propuneri-summary-meta">
+        <span>👥 ${authors.join(', ')}</span>
+        <span>⭐ Scor total: ${totalScore}</span>
+      </div>
+      <div class="propuneri-summary-preview">🏆 Top: „${escapeHtml((topItem.text || '').substring(0, 50))}${topItem.text.length > 50 ? '...' : ''}"</div>
+    </div>`;
+  });
+
+  if (noDay.length > 0) {
+    const totalScore = noDay.reduce((s, p) => s + getPropunereScore(p), 0);
+    html += `<div class="propuneri-summary-card" onclick="openPropuneriPopup('')">
+      <div class="propuneri-summary-header">
+        <span class="propuneri-summary-day">💡 Propuneri libere</span>
+        <span class="propuneri-summary-count">${noDay.length} propuner${noDay.length === 1 ? 'e' : 'i'}</span>
+      </div>
+      <div class="propuneri-summary-meta">
+        <span>⭐ Scor total: ${totalScore}</span>
+      </div>
+    </div>`;
+  }
+
+  html += '</div>';
+  list.innerHTML = html;
+}
+
+function openPropuneriPopup(dayFilter) {
+  const propuneri = getPropuneriData();
+  const filtered = dayFilter
+    ? propuneri.filter(p => p.day === dayFilter)
+    : propuneri.filter(p => !p.day);
+
+  const sorted = [...filtered].sort((a, b) => {
     const diff = getPropunereScore(b) - getPropunereScore(a);
     return diff !== 0 ? diff : (b.id || 0) - (a.id || 0);
   });
 
   const user = localStorage.getItem('anzio_username') || '';
   const catIcons = { activities: '🏖️', menu: '🍝', wakeup: '⏰', transport: '🚗', manual: '💡' };
+  const title = dayFilter ? `📆 ${dayFilter} — Propuneri` : '💡 Propuneri libere';
 
-  list.innerHTML = sorted.map((prop) => {
+  const cardsHtml = sorted.map(prop => {
     const v = prop.votes || { love: 0, up: 0, down: 0 };
     const voters = prop.voters || {};
     const myVote = voters[user] || '';
     const catIcon = catIcons[prop.category] || '💡';
-    const dayTag = prop.day ? `<span class="hq-card-tag" style="margin-right:0.3rem;">${prop.day}</span>` : '';
     const catTag = prop.category ? `<span class="hq-card-tag">${catIcon} ${prop.category}</span>` : '';
     return `<div class="hq-note-card">
       <div class="hq-note-header">
         <span class="hq-note-author">${escapeHtml(prop.author || '?')}</span>
         <span class="hq-note-time">${prop.time || ''}</span>
       </div>
-      <div class="hq-note-text">${escapeHtml(prop.text)}</div>
-      <div style="margin-bottom:0.4rem;">${dayTag}${catTag}</div>
+      <div class="hq-note-text" style="font-size:1rem;">${escapeHtml(prop.text)}</div>
+      <div style="margin-bottom:0.4rem;">${catTag}</div>
       <div class="hq-vote-row">
-        <button class="hq-vote-btn${myVote==='love'?' active-love':''}" onclick="votePropunere(${prop.id},'love')">❤️ ${v.love||''}</button>
-        <button class="hq-vote-btn${myVote==='up'?' active-up':''}" onclick="votePropunere(${prop.id},'up')">👍 ${v.up||''}</button>
-        <button class="hq-vote-btn${myVote==='down'?' active-down':''}" onclick="votePropunere(${prop.id},'down')">👎 ${v.down||''}</button>
+        <button class="hq-vote-btn${myVote==='love'?' active-love':''}" onclick="votePropunere(${prop.id},'love');openPropuneriPopup('${escapeHtml(dayFilter)}')">❤️ ${v.love||''}</button>
+        <button class="hq-vote-btn${myVote==='up'?' active-up':''}" onclick="votePropunere(${prop.id},'up');openPropuneriPopup('${escapeHtml(dayFilter)}')">👍 ${v.up||''}</button>
+        <button class="hq-vote-btn${myVote==='down'?' active-down':''}" onclick="votePropunere(${prop.id},'down');openPropuneriPopup('${escapeHtml(dayFilter)}')">👎 ${v.down||''}</button>
         <button class="hq-note-del" onclick="removePropunere(${prop.id})" title="Șterge">🗑️</button>
       </div>
     </div>`;
   }).join('');
+
+  // Create or get popup overlay
+  let overlay = document.getElementById('propuneri-popup-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'propuneri-popup-overlay';
+    document.body.appendChild(overlay);
+  }
+
+  overlay.innerHTML = `
+    <div class="propuneri-popup-content" onclick="event.stopPropagation()">
+      <div class="propuneri-popup-header">
+        <h2 class="font-display text-xl font-bold text-amber-300">${title}</h2>
+        <button class="propuneri-popup-close" onclick="closePropuneriPopup()">✕</button>
+      </div>
+      <div class="propuneri-popup-body">
+        ${cardsHtml || '<div class="text-center text-stone-500 py-8 font-mono">Nicio propunere pentru această zi 🤷</div>'}
+      </div>
+    </div>`;
+
+  overlay.classList.add('active');
+  overlay.onclick = closePropuneriPopup;
+  document.body.style.overflow = 'hidden';
+}
+
+function closePropuneriPopup() {
+  const overlay = document.getElementById('propuneri-popup-overlay');
+  if (overlay) overlay.classList.remove('active');
+  document.body.style.overflow = '';
+  renderPropuneri();
 }
 
 function savePlannerItemToPropuneri(date, category, index) {
@@ -1999,6 +2218,245 @@ function savePlannerItemToPropuneri(date, category, index) {
   const dayLabel = dayObj ? `${dayObj.day} Iun` : date;
   addPropunere(item, category, dayLabel);
   renderPlannerDay();
+}
+
+function saveAllPlannerToPropuneri() {
+  const data = getPlannerData();
+  const dayData = data[currentPlannerDay];
+  if (!dayData) {
+    showToast('📋 Ziua asta e goală — adaugă ceva întâi!');
+    return;
+  }
+  const dayObj = HQ_TRIP_DAYS.find(d => d.date === currentPlannerDay);
+  const dayLabel = dayObj ? `${dayObj.day} Iun` : currentPlannerDay;
+  let count = 0;
+  PLANNER_CATEGORIES.forEach(cat => {
+    const items = dayData[cat.key] || [];
+    items.forEach(item => {
+      addPropunere(item, cat.key, dayLabel);
+      count++;
+    });
+  });
+  if (count === 0) {
+    showToast('📋 Niciun item de salvat pentru ziua asta!');
+  } else {
+    showToast(`🤡 ${count} propuneri trimise din ${dayLabel}! Acum toată lumea știe.`);
+  }
+  renderPropuneri();
+  renderPlannerDay();
+}
+
+// ─── BUDGET / CÂT NE-A COSTAT ──────────────────────────────
+
+const BUDGET_CATEGORIES = {
+  cazare:      { icon: '🏠', label: 'Cazare / Accommodation' },
+  transport:   { icon: '🚗', label: 'Transport / Trasporti' },
+  mancare:     { icon: '🍝', label: 'Mâncare / Cibo' },
+  bauturi:     { icon: '🍷', label: 'Băuturi / Bevande' },
+  activitati:  { icon: '🏖️', label: 'Activități / Attività' },
+  cumparaturi: { icon: '🛒', label: 'Cumpărături / Shopping' },
+  sanatate:    { icon: '💊', label: 'Sănătate / Salute' },
+  diverse:     { icon: '📦', label: 'Diverse / Varie' }
+};
+
+function getBudgetData() {
+  try { return JSON.parse(localStorage.getItem('anzio_budget') || '[]'); } catch { return []; }
+}
+
+function saveBudgetData(data) {
+  localStorage.setItem('anzio_budget', JSON.stringify(data));
+}
+
+function getBudgetExchangeRate() {
+  const input = document.getElementById('budget-exchange-rate');
+  return input ? parseFloat(input.value) || 5.0 : 5.0;
+}
+
+function addBudgetItem() {
+  const catEl = document.getElementById('budget-category');
+  const descEl = document.getElementById('budget-desc');
+  const amountEl = document.getElementById('budget-amount');
+  const currEl = document.getElementById('budget-currency');
+  if (!catEl || !descEl || !amountEl || !currEl) return;
+
+  const category = catEl.value;
+  const desc = descEl.value.trim();
+  const amount = parseFloat(amountEl.value);
+  const currency = currEl.value;
+
+  if (!category) { showToast('⚠️ Alege o categorie!'); return; }
+  if (!desc) { showToast('⚠️ Scrie o descriere!'); return; }
+  if (!amount || amount <= 0) { showToast('⚠️ Introdu o sumă validă!'); return; }
+
+  const author = getUsername();
+  const budget = getBudgetData();
+  budget.push({
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    category,
+    desc,
+    amount,
+    currency,
+    author,
+    time: new Date().toLocaleString('ro-RO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+  });
+  saveBudgetData(budget);
+
+  // Clear inputs
+  descEl.value = '';
+  amountEl.value = '';
+  showToast(`💰 +${amount.toFixed(2)} ${currency} — ${desc}`);
+  renderBudget();
+}
+
+function removeBudgetItem(itemId) {
+  if (!checkDeletePassword()) return;
+  const budget = getBudgetData();
+  const idx = budget.findIndex(b => b.id === itemId);
+  if (idx !== -1) {
+    budget.splice(idx, 1);
+    saveBudgetData(budget);
+    renderBudget();
+    showToast('🗑️ Cheltuială ștearsă!');
+  }
+}
+
+function clearAllBudget() {
+  if (!checkDeletePassword()) return;
+  if (confirm('Sigur vrei să ștergi TOT bugetul? Toate cheltuielile vor dispărea!')) {
+    localStorage.removeItem('anzio_budget');
+    renderBudget();
+    showToast('🗑️ Buget resetat!');
+  }
+}
+
+function renderBudget() {
+  const container = document.getElementById('budget-breakdown');
+  const empty = document.getElementById('budget-empty');
+  if (!container) return;
+
+  const budget = getBudgetData();
+  const rate = getBudgetExchangeRate();
+
+  if (budget.length === 0) {
+    container.innerHTML = '';
+    if (empty) empty.classList.remove('hidden');
+    return;
+  }
+  if (empty) empty.classList.add('hidden');
+
+  // Group by category
+  const grouped = {};
+  budget.forEach(item => {
+    if (!grouped[item.category]) grouped[item.category] = [];
+    grouped[item.category].push(item);
+  });
+
+  // Convert everything to LEI for totals
+  function toLei(amount, currency) {
+    return currency === 'EUR' ? amount * rate : amount;
+  }
+  function toEur(amount, currency) {
+    return currency === 'LEI' ? amount / rate : amount;
+  }
+
+  let grandTotalLei = 0;
+  let html = '';
+
+  // Sort categories by BUDGET_CATEGORIES order
+  const catOrder = Object.keys(BUDGET_CATEGORIES);
+  const sortedCats = Object.keys(grouped).sort((a, b) => catOrder.indexOf(a) - catOrder.indexOf(b));
+
+  sortedCats.forEach(catKey => {
+    const items = grouped[catKey];
+    const catInfo = BUDGET_CATEGORIES[catKey] || { icon: '📦', label: catKey };
+    let catTotalLei = 0;
+
+    const itemsHtml = items.map(item => {
+      const lei = toLei(item.amount, item.currency);
+      catTotalLei += lei;
+      const displayAmount = item.currency === 'EUR'
+        ? `€${item.amount.toFixed(2)} <span style="color:#78716c;font-size:0.7rem;">(${lei.toFixed(0)} LEI)</span>`
+        : `${item.amount.toFixed(2)} LEI <span style="color:#78716c;font-size:0.7rem;">(€${toEur(item.amount, item.currency).toFixed(2)})</span>`;
+      return `<div class="budget-item">
+        <div class="budget-item-left">
+          <span class="budget-item-desc">${escapeHtml(item.desc)}</span>
+          <span class="budget-item-meta">${escapeHtml(item.author || '?')} • ${item.time || ''}</span>
+        </div>
+        <span class="budget-item-amount">${displayAmount}</span>
+        <button class="budget-item-del" onclick="removeBudgetItem(${item.id})" title="Șterge">✕</button>
+      </div>`;
+    }).join('');
+
+    grandTotalLei += catTotalLei;
+
+    html += `<div class="budget-category-section">
+      <div class="budget-cat-header">
+        <span class="budget-cat-title">${catInfo.icon} ${catInfo.label}</span>
+        <span class="budget-cat-subtotal">${catTotalLei.toFixed(0)} LEI / €${(catTotalLei / rate).toFixed(2)}</span>
+      </div>
+      ${itemsHtml}
+    </div>`;
+  });
+
+  // Grand total
+  const perPerson = grandTotalLei / 17;
+  html += `<div class="budget-total-bar">
+    <div>
+      <div class="budget-total-label">💰 TOTAL GENERAL</div>
+      <div class="budget-total-secondary">${budget.length} cheltuiel${budget.length === 1 ? 'ă' : 'i'} • ${sortedCats.length} categori${sortedCats.length === 1 ? 'e' : 'i'}</div>
+    </div>
+    <div class="budget-per-person">
+      <div class="budget-total-amount">${grandTotalLei.toFixed(0)} LEI / €${(grandTotalLei / rate).toFixed(2)}</div>
+      <div class="budget-total-secondary">~${perPerson.toFixed(0)} LEI / persoană (~€${(perPerson / rate).toFixed(2)})</div>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function exportBudgetWhatsApp() {
+  const budget = getBudgetData();
+  const rate = getBudgetExchangeRate();
+  if (budget.length === 0) {
+    showToast('💰 Bugetul e gol — adaugă cheltuieli întâi!');
+    return;
+  }
+
+  function toLei(amount, currency) {
+    return currency === 'EUR' ? amount * rate : amount;
+  }
+
+  let text = '💰 BUGET ANZIO 2026\n━━━━━━━━━━━━━━━━━━━\n';
+  const grouped = {};
+  budget.forEach(item => {
+    if (!grouped[item.category]) grouped[item.category] = [];
+    grouped[item.category].push(item);
+  });
+
+  let grandTotal = 0;
+  Object.keys(grouped).forEach(catKey => {
+    const items = grouped[catKey];
+    const catInfo = BUDGET_CATEGORIES[catKey] || { icon: '📦', label: catKey };
+    let catTotal = 0;
+    text += `\n${catInfo.icon} ${catInfo.label}\n`;
+    items.forEach(item => {
+      const lei = toLei(item.amount, item.currency);
+      catTotal += lei;
+      text += `  • ${item.desc}: ${item.amount.toFixed(2)} ${item.currency}\n`;
+    });
+    grandTotal += catTotal;
+    text += `  ▸ Subtotal: ${catTotal.toFixed(0)} LEI / €${(catTotal / rate).toFixed(2)}\n`;
+  });
+
+  text += `\n━━━━━━━━━━━━━━━━━━━\n💰 TOTAL: ${grandTotal.toFixed(0)} LEI / €${(grandTotal / rate).toFixed(2)}`;
+  text += `\n👤 Per persoană: ~${(grandTotal / 17).toFixed(0)} LEI / ~€${(grandTotal / 17 / rate).toFixed(2)}`;
+  text += '\n\n🔗 anzio.lioran.org';
+
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('📋 Buget copiat! Trimite-l pe WhatsApp.');
+  }).catch(() => {
+    showToast('⚠️ Nu s-a putut copia...');
+  });
 }
 
 // ─── SURVIVAL CALCULATOR ──────────────────────────────────
@@ -2991,6 +3449,7 @@ function initFloatingMessages() {
 // ─── INIT ──────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
+  showUserIdentification();
   initCountdown();
   initWeather();
   initMainTabs();
@@ -3004,6 +3463,7 @@ document.addEventListener('DOMContentLoaded', () => {
   registerSW();
   initFloatingMessages();
   initHQ();
+  initNeuralDrag();
   // Intel stats animation is triggered by switchMainTab('intel')
 });
 
@@ -3422,19 +3882,106 @@ function renderKinshipMap() {
 
 // Neural map zoom controls
 let neuralZoomLevel = 1;
+let neuralPanX = 0;
+let neuralPanY = 0;
+
 function zoomNeuralMap(factor) {
   const svg = document.getElementById('neural-svg');
   if (!svg) return;
   neuralZoomLevel *= factor;
   neuralZoomLevel = Math.max(0.5, Math.min(3, neuralZoomLevel));
-  svg.style.transform = `scale(${neuralZoomLevel})`;
-  svg.style.transformOrigin = 'center center';
+  applyNeuralTransform();
 }
 function resetNeuralZoom() {
   const svg = document.getElementById('neural-svg');
   if (!svg) return;
   neuralZoomLevel = 1;
-  svg.style.transform = 'scale(1)';
+  neuralPanX = 0;
+  neuralPanY = 0;
+  applyNeuralTransform();
+}
+function applyNeuralTransform() {
+  const svg = document.getElementById('neural-svg');
+  if (!svg) return;
+  svg.style.transform = `translate(${neuralPanX}px, ${neuralPanY}px) scale(${neuralZoomLevel})`;
+  svg.style.transformOrigin = 'center center';
+}
+
+function initNeuralDrag() {
+  // Wait a bit for renderKinshipMap to have run
+  setTimeout(() => {
+    const container = document.getElementById('neural-svg-container');
+    if (!container) return;
+
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let startPanX = 0, startPanY = 0;
+
+    container.addEventListener('mousedown', (e) => {
+      // Ctrl+Click or Space held or middle mouse to drag
+      if (e.ctrlKey || e.button === 1) {
+        e.preventDefault();
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startPanX = neuralPanX;
+        startPanY = neuralPanY;
+        container.style.cursor = 'grabbing';
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      neuralPanX = startPanX + (e.clientX - startX);
+      neuralPanY = startPanY + (e.clientY - startY);
+      applyNeuralTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        container.style.cursor = '';
+      }
+    });
+
+    // Touch support for mobile
+    let touchStartX = 0, touchStartY = 0;
+    let touchStartPanX = 0, touchStartPanY = 0;
+    let isTouchDragging = false;
+
+    container.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        isTouchDragging = true;
+        touchStartX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        touchStartY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        touchStartPanX = neuralPanX;
+        touchStartPanY = neuralPanY;
+      }
+    }, { passive: true });
+
+    container.addEventListener('touchmove', (e) => {
+      if (!isTouchDragging || e.touches.length < 2) return;
+      const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      neuralPanX = touchStartPanX + (cx - touchStartX);
+      neuralPanY = touchStartPanY + (cy - touchStartY);
+      applyNeuralTransform();
+    }, { passive: true });
+
+    container.addEventListener('touchend', () => {
+      isTouchDragging = false;
+    });
+
+    // Mouse wheel zoom
+    container.addEventListener('wheel', (e) => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        zoomNeuralMap(factor);
+      }
+    }, { passive: false });
+  }, 500);
 }
 
 
