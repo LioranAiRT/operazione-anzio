@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anzio-v7';
+const CACHE_NAME = 'anzio-v8';
 const ASSETS = [
   '/',
   '/index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   '/questionario.html',
   '/icon-192.png',
   '/icon-512.png',
+  '/apple-touch-icon.png',
 ];
 
 // Install: cache core assets
