@@ -1588,6 +1588,7 @@ function switchHQTab(tabName) {
   if (tabName === 'logistics') renderChecklist();
   if (tabName === 'propuneri') renderPropuneri();
   if (tabName === 'budget') renderBudget();
+  if (tabName === 'admin' && _adminUnlocked) _renderAdminPanel();
 }
 
 // ── PLANNER ──
@@ -1814,6 +1815,8 @@ function _selectName(name) {
   closeUserIdOverlay();
   const person = PEOPLE.find(p => p.name === name);
   showToast(`🌟 Benvenuto, ${name}! ${person ? person.emoji : ''} Identitate confirmată de S.I.A.`);
+  _checkAdminVisibility();
+  _showBroadcastBanner();
 }
 
 function _showSessionConfirm(name) {
@@ -1868,6 +1871,8 @@ function _confirmSession() {
   document.body.style.overflow = '';
   const name = localStorage.getItem('anzio_username');
   showToast(`🤌 Perfetto, ${name}! Buona missione!`);
+  _checkAdminVisibility();
+  _showBroadcastBanner();
 }
 
 function _switchIdentity() {
@@ -2013,6 +2018,370 @@ function pwaNav(mainTab, hqSubTab) {
   // Update active state on bottom nav
   document.querySelectorAll('.pwa-nav-btn').forEach(btn => btn.classList.remove('active'));
   event.currentTarget.classList.add('active');
+}
+
+// ── ADMIN ZONE (Paul only, password: 482473) ──
+
+const ADMIN_PASSWORD = '482473';
+let _adminUnlocked = false;
+
+function _checkAdminVisibility() {
+  const user = localStorage.getItem('anzio_username');
+  const btn = document.getElementById('admin-tab-btn');
+  if (btn) {
+    btn.style.display = (user === 'Paul') ? '' : 'none';
+  }
+}
+
+function _requestAdminAccess() {
+  if (_adminUnlocked) {
+    switchHQTab('admin');
+    _renderAdminPanel();
+    return;
+  }
+  switchHQTab('admin');
+  document.getElementById('admin-locked').style.display = '';
+  document.getElementById('admin-panel').style.display = 'none';
+  const input = document.getElementById('admin-password-input');
+  if (input) { input.value = ''; input.focus(); }
+  const err = document.getElementById('admin-pw-error');
+  if (err) err.style.display = 'none';
+}
+
+function _verifyAdminPassword() {
+  const input = document.getElementById('admin-password-input');
+  if (!input) return;
+  const pw = input.value.trim();
+  if (pw === ADMIN_PASSWORD) {
+    _adminUnlocked = true;
+    document.getElementById('admin-locked').style.display = 'none';
+    document.getElementById('admin-panel').style.display = '';
+    _renderAdminPanel();
+    showToast('🛡️ Acces Admin acordat. Benvenuto, Il Professore!');
+  } else {
+    const err = document.getElementById('admin-pw-error');
+    if (err) { err.textContent = '❌ Parolă incorectă!'; err.style.display = ''; }
+    input.value = '';
+    input.focus();
+  }
+}
+
+function _renderAdminPanel() {
+  _renderAdminStats();
+  _renderAdminQuestionnaire();
+  _renderAdminProposals();
+  _renderAdminBudgetSummary();
+  _renderAdminBroadcasts();
+}
+
+function _renderAdminStats() {
+  const container = document.getElementById('admin-stats');
+  if (!container) return;
+
+  const notes = (() => { try { return JSON.parse(localStorage.getItem('anzio_notes') || '[]'); } catch { return []; } })();
+  const proposals = (() => { try { return JSON.parse(localStorage.getItem('anzio_propuneri') || '[]'); } catch { return []; } })();
+  const budget = (() => { try { return JSON.parse(localStorage.getItem('anzio_budget') || '[]'); } catch { return []; } })();
+  const planner = (() => { try { return JSON.parse(localStorage.getItem('anzio_planner') || '{}'); } catch { return {}; } })();
+  const questionnaire = (() => { try { return JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}'); } catch { return {}; } })();
+  const broadcasts = (() => { try { return JSON.parse(localStorage.getItem('anzio_admin_broadcasts') || '[]'); } catch { return []; } })();
+
+  const plannerDays = Object.keys(planner).length;
+  const plannerActivities = Object.values(planner).reduce((sum, day) => sum + (Array.isArray(day) ? day.length : 0), 0);
+  const budgetTotal = budget.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
+  const qCompleted = Object.keys(questionnaire).length;
+
+  const stats = [
+    { label: 'Notițe', value: notes.length, icon: '📝', color: 'text-sky-400' },
+    { label: 'Propuneri', value: proposals.length, icon: '🎯', color: 'text-amber-400' },
+    { label: 'Budget Items', value: budget.length, icon: '💰', color: 'text-emerald-400' },
+    { label: 'Budget Total', value: budgetTotal.toFixed(0) + '€', icon: '💶', color: 'text-emerald-400' },
+    { label: 'Zile Planificate', value: plannerDays, icon: '📅', color: 'text-purple-400' },
+    { label: 'Activități Plan', value: plannerActivities, icon: '🎪', color: 'text-purple-400' },
+    { label: 'Chestionare', value: `${qCompleted}/17`, icon: '📋', color: 'text-orange-400' },
+    { label: 'Anunțuri', value: broadcasts.length, icon: '📢', color: 'text-red-400' },
+  ];
+
+  container.innerHTML = stats.map(s => `
+    <div style="background:rgba(41,37,36,0.5);border:1px solid rgba(245,158,11,0.08);border-radius:0.6rem;padding:0.8rem;text-align:center;">
+      <div style="font-size:1.3rem;">${s.icon}</div>
+      <div class="font-mono text-lg font-bold ${s.color}">${s.value}</div>
+      <div class="text-stone-500 text-xs">${s.label}</div>
+    </div>
+  `).join('');
+}
+
+function _renderAdminQuestionnaire() {
+  const container = document.getElementById('admin-questionnaire');
+  if (!container) return;
+
+  const data = (() => { try { return JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}'); } catch { return {}; } })();
+  const names = Object.keys(data);
+
+  if (names.length === 0) {
+    container.innerHTML = '<p class="text-stone-600 text-sm font-mono">Niciun chestionar completat încă.</p>';
+    return;
+  }
+
+  container.innerHTML = names.map(name => {
+    const d = data[name];
+    const fields = Object.entries(d).filter(([k]) => !['person','family','timestamp'].includes(k));
+    const summary = fields.slice(0, 5).map(([k, v]) => {
+      const val = Array.isArray(v) ? v.join(', ') : v;
+      return `<span class="text-stone-500 text-xs"><strong class="text-stone-400">${k}:</strong> ${val}</span>`;
+    }).join(' • ');
+    const ts = d.timestamp ? new Date(d.timestamp).toLocaleDateString('ro-RO') : '—';
+    return `
+      <div style="background:rgba(41,37,36,0.4);border:1px solid rgba(245,158,11,0.06);border-radius:0.5rem;padding:0.7rem 0.9rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;">
+          <span class="font-display text-sm font-bold text-stone-200">${name}</span>
+          <span class="text-stone-600 text-xs font-mono">${ts}</span>
+        </div>
+        <div style="line-height:1.6;">${summary}${fields.length > 5 ? ` <em class="text-stone-600 text-xs">+${fields.length - 5} mai multe</em>` : ''}</div>
+        <button class="text-xs text-amber-500 mt-1" style="background:none;border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;" onclick="_adminViewFullQuestionnaire('${name}')">👁️ Vezi tot</button>
+      </div>`;
+  }).join('');
+}
+
+function _adminViewFullQuestionnaire(name) {
+  const data = (() => { try { return JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}'); } catch { return {}; } })();
+  const d = data[name];
+  if (!d) return;
+
+  const details = Object.entries(d).map(([k, v]) => {
+    const val = Array.isArray(v) ? v.join(', ') : v;
+    return `<div style="margin-bottom:0.4rem;"><strong class="text-amber-400/70 text-xs">${k}:</strong> <span class="text-stone-300 text-sm">${val}</span></div>`;
+  }).join('');
+
+  // Simple modal
+  let modal = document.getElementById('admin-detail-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'admin-detail-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(12,10,9,0.92);display:flex;align-items:center;justify-content:center;padding:1rem;';
+    document.body.appendChild(modal);
+  }
+  modal.style.display = 'flex';
+
+  modal.innerHTML = `
+    <div style="background:rgba(28,25,23,0.98);border:1px solid rgba(245,158,11,0.2);border-radius:1rem;padding:1.5rem;max-width:500px;width:100%;max-height:80vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3 class="font-display text-lg font-bold text-amber-300">📋 Dossier: ${name}</h3>
+        <button onclick="document.getElementById('admin-detail-modal').style.display='none'" style="background:none;border:none;color:#78716c;font-size:1.5rem;cursor:pointer;">✕</button>
+      </div>
+      ${details}
+    </div>`;
+}
+
+function _renderAdminProposals() {
+  const container = document.getElementById('admin-proposals');
+  if (!container) return;
+
+  const proposals = (() => { try { return JSON.parse(localStorage.getItem('anzio_propuneri') || '[]'); } catch { return []; } })();
+
+  if (proposals.length === 0) {
+    container.innerHTML = '<p class="text-stone-600 text-sm font-mono">Nicio propunere încă.</p>';
+    return;
+  }
+
+  container.innerHTML = proposals.map((p, i) => {
+    const votesFor = (p.votes && p.votes.for) ? p.votes.for.length : 0;
+    const votesAgainst = (p.votes && p.votes.against) ? p.votes.against.length : 0;
+    return `
+      <div style="background:rgba(41,37,36,0.4);border:1px solid rgba(245,158,11,0.06);border-radius:0.5rem;padding:0.7rem 0.9rem;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <span class="text-stone-200 text-sm">${p.text || p.title || '—'}</span>
+          <span class="text-stone-600 text-xs font-mono ml-2">de ${p.user || '?'}</span>
+          <span class="text-emerald-500 text-xs ml-2">👍${votesFor}</span>
+          <span class="text-red-400 text-xs ml-1">👎${votesAgainst}</span>
+        </div>
+        <button onclick="_adminDeleteProposal(${i})" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:0.8rem;" title="Șterge">🗑️</button>
+      </div>`;
+  }).join('');
+}
+
+function _adminDeleteProposal(index) {
+  if (!confirm('Ștergi această propunere?')) return;
+  const data = (() => { try { return JSON.parse(localStorage.getItem('anzio_propuneri') || '[]'); } catch { return []; } })();
+  data.splice(index, 1);
+  localStorage.setItem('anzio_propuneri', JSON.stringify(data));
+  _renderAdminProposals();
+  _renderAdminStats();
+  showToast('🗑️ Propunere ștearsă.');
+}
+
+function _renderAdminBudgetSummary() {
+  const container = document.getElementById('admin-budget-summary');
+  if (!container) return;
+
+  const budget = (() => { try { return JSON.parse(localStorage.getItem('anzio_budget') || '[]'); } catch { return []; } })();
+
+  if (budget.length === 0) {
+    container.innerHTML = '<p class="text-stone-600 text-sm font-mono">Nicio intrare în budget.</p>';
+    return;
+  }
+
+  // Group by category
+  const byCategory = {};
+  budget.forEach(e => {
+    const cat = e.category || 'Altele';
+    if (!byCategory[cat]) byCategory[cat] = { total: 0, count: 0 };
+    byCategory[cat].total += parseFloat(e.amount) || 0;
+    byCategory[cat].count++;
+  });
+
+  const total = budget.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0);
+
+  let html = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">`;
+  Object.entries(byCategory).forEach(([cat, data]) => {
+    html += `
+      <div style="background:rgba(41,37,36,0.4);border:1px solid rgba(245,158,11,0.06);border-radius:0.5rem;padding:0.6rem;text-align:center;">
+        <div class="text-stone-400 text-xs">${cat}</div>
+        <div class="font-mono text-sm font-bold text-emerald-400">${data.total.toFixed(2)}€</div>
+        <div class="text-stone-600 text-xs">${data.count} intrări</div>
+      </div>`;
+  });
+  html += `</div>`;
+  html += `<div style="text-align:center;padding:0.5rem;background:rgba(16,185,129,0.08);border-radius:0.5rem;border:1px solid rgba(16,185,129,0.15);">
+    <span class="text-stone-400 text-sm">Total General: </span>
+    <span class="font-mono text-lg font-bold text-emerald-400">${total.toFixed(2)} €</span>
+    <span class="text-stone-500 text-xs font-mono ml-2">(${(total * 5.0941).toFixed(0)} RON)</span>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function _adminBroadcast() {
+  const input = document.getElementById('admin-broadcast-input');
+  if (!input || !input.value.trim()) return;
+
+  const broadcasts = (() => { try { return JSON.parse(localStorage.getItem('anzio_admin_broadcasts') || '[]'); } catch { return []; } })();
+  broadcasts.unshift({
+    text: input.value.trim(),
+    date: new Date().toISOString(),
+    by: 'Paul (Admin)',
+  });
+  localStorage.setItem('anzio_admin_broadcasts', JSON.stringify(broadcasts));
+
+  input.value = '';
+  _renderAdminBroadcasts();
+  _renderAdminStats();
+  showToast('📢 Anunț trimis!');
+}
+
+function _renderAdminBroadcasts() {
+  const container = document.getElementById('admin-broadcasts');
+  if (!container) return;
+
+  const broadcasts = (() => { try { return JSON.parse(localStorage.getItem('anzio_admin_broadcasts') || '[]'); } catch { return []; } })();
+
+  if (broadcasts.length === 0) {
+    container.innerHTML = '<p class="text-stone-600 text-sm font-mono">Niciun anunț încă.</p>';
+    return;
+  }
+
+  container.innerHTML = broadcasts.slice(0, 10).map((b, i) => {
+    const d = new Date(b.date).toLocaleString('ro-RO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `
+      <div style="background:rgba(41,37,36,0.4);border:1px solid rgba(248,113,113,0.08);border-radius:0.5rem;padding:0.6rem 0.8rem;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <span class="text-stone-300 text-sm">${b.text}</span>
+          <span class="text-stone-600 text-xs font-mono ml-2">${d}</span>
+        </div>
+        <button onclick="_adminDeleteBroadcast(${i})" style="background:none;border:none;color:#78716c;cursor:pointer;font-size:0.75rem;">✕</button>
+      </div>`;
+  }).join('');
+}
+
+function _adminDeleteBroadcast(index) {
+  const data = (() => { try { return JSON.parse(localStorage.getItem('anzio_admin_broadcasts') || '[]'); } catch { return []; } })();
+  data.splice(index, 1);
+  localStorage.setItem('anzio_admin_broadcasts', JSON.stringify(data));
+  _renderAdminBroadcasts();
+  _renderAdminStats();
+}
+
+function _adminExportAll() {
+  const allData = {
+    planner: JSON.parse(localStorage.getItem('anzio_planner') || '{}'),
+    notes: JSON.parse(localStorage.getItem('anzio_notes') || '[]'),
+    propuneri: JSON.parse(localStorage.getItem('anzio_propuneri') || '[]'),
+    budget: JSON.parse(localStorage.getItem('anzio_budget') || '[]'),
+    checklist: JSON.parse(localStorage.getItem('anzio_checklist') || '{}'),
+    questionnaire: JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}'),
+    broadcasts: JSON.parse(localStorage.getItem('anzio_admin_broadcasts') || '[]'),
+    exported: new Date().toISOString(),
+  };
+  _downloadJSON(allData, 'anzio-all-data');
+}
+
+function _adminExportQuestionnaire() {
+  const data = JSON.parse(localStorage.getItem('anzio_questionnaire') || '{}');
+  _downloadJSON(data, 'anzio-questionnaire');
+}
+
+function _adminExportBudget() {
+  const data = JSON.parse(localStorage.getItem('anzio_budget') || '[]');
+  _downloadJSON(data, 'anzio-budget');
+}
+
+function _adminExportNotes() {
+  const data = JSON.parse(localStorage.getItem('anzio_notes') || '[]');
+  _downloadJSON(data, 'anzio-notes');
+}
+
+function _downloadJSON(data, prefix) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${prefix}_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📦 Export descărcat!');
+}
+
+function _adminClearSection(key, label) {
+  if (!confirm(`⚠️ Sigur vrei să ștergi TOATE datele din "${label}"?\nAceastă acțiune e ireversibilă!`)) return;
+  if (!confirm(`🔴 ULTIMA CONFIRMARE: Ștergi ${label}? Toate datele se pierd definitiv.`)) return;
+  localStorage.removeItem(key);
+  _renderAdminPanel();
+  showToast(`🗑️ ${label} — date șterse complet.`);
+}
+
+// Show latest broadcast banner to all users
+function _showBroadcastBanner() {
+  const broadcasts = (() => { try { return JSON.parse(localStorage.getItem('anzio_admin_broadcasts') || '[]'); } catch { return []; } })();
+  if (broadcasts.length === 0) return;
+  
+  const latest = broadcasts[0];
+  const dismissed = localStorage.getItem('anzio_broadcast_dismissed');
+  if (dismissed === latest.date) return; // already seen
+
+  // Create banner
+  let banner = document.getElementById('broadcast-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'broadcast-banner';
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:95;background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(248,113,113,0.1));border-bottom:1px solid rgba(245,158,11,0.2);padding:0.6rem 1rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;backdrop-filter:blur(10px);';
+    document.body.appendChild(banner);
+    // Push body content down
+    document.body.style.paddingTop = '2.8rem';
+  }
+
+  const d = new Date(latest.date).toLocaleString('ro-RO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  banner.innerHTML = `
+    <span style="font-size:0.85rem;">📢</span>
+    <span style="color:#fbbf24;font-size:0.8rem;font-family:'DM Sans',sans-serif;">${latest.text}</span>
+    <span style="color:#78716c;font-size:0.6rem;font-family:'JetBrains Mono',monospace;margin-left:0.3rem;">${d}</span>
+    <button onclick="_dismissBroadcast('${latest.date.replace(/'/g, "\\'")}')" style="background:none;border:none;color:#78716c;cursor:pointer;font-size:1rem;margin-left:0.5rem;">✕</button>
+  `;
+}
+
+function _dismissBroadcast(date) {
+  localStorage.setItem('anzio_broadcast_dismissed', date);
+  const banner = document.getElementById('broadcast-banner');
+  if (banner) banner.remove();
+  document.body.style.paddingTop = '';
 }
 
 function addNote() {
@@ -3646,6 +4015,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initFloatingMessages();
   initHQ();
   initNeuralDrag();
+  _checkAdminVisibility();
+  _showBroadcastBanner();
   // Intel stats animation is triggered by switchMainTab('intel')
 });
 

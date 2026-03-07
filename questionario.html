@@ -755,15 +755,113 @@ let formData = {};
 
 // ─── Init ──────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-  renderPersonGrid();
   initOptionButtons();
+  _initQuestionnaireIdentity();
 });
 
-function renderPersonGrid() {
-  const grid = document.getElementById('personGrid');
-  // Exclude Medeea (baby, 1 year old)
+function _initQuestionnaireIdentity() {
+  const storedName = localStorage.getItem('anzio_username');
+  if (storedName) {
+    const person = OPERATIVES.find(p => p.name === storedName);
+    if (person) {
+      // Skip person grid, go directly to questionnaire
+      _autoSelectPerson(storedName);
+      return;
+    }
+  }
+  // No stored identity — show identity selection overlay
+  _showQIdentityOverlay();
+}
+
+function _showQIdentityOverlay(message) {
+  // Hide step-select since we use overlay instead
+  document.getElementById('step-select').classList.add('hidden');
+
+  let overlay = document.getElementById('q-identity-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'q-identity-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(12,10,9,0.95);display:flex;align-items:center;justify-content:center;padding:1rem;';
+    document.body.appendChild(overlay);
+  }
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  const headerMsg = message || 'Cine ești, agente? Selectează-ți numele pentru a completa dosarul.';
   const eligible = OPERATIVES.filter(p => p.name !== 'Medeea');
-  
+  const namesHtml = eligible.map(p =>
+    `<button style="
+      display:flex;flex-direction:column;align-items:center;gap:0.3rem;
+      padding:0.8rem 0.5rem;border-radius:0.6rem;
+      background:rgba(41,37,36,0.5);border:1px solid rgba(245,158,11,0.08);
+      color:#e7e5e4;font-family:'DM Sans',sans-serif;font-size:0.85rem;
+      cursor:pointer;transition:all 0.2s;
+    " onmouseover="this.style.borderColor='rgba(245,158,11,0.4)';this.style.background='rgba(245,158,11,0.08)'"
+       onmouseout="this.style.borderColor='rgba(245,158,11,0.08)';this.style.background='rgba(41,37,36,0.5)'"
+       onclick="_qSelectIdentity('${p.name}')">
+      <span style="font-size:1.5rem;">${p.emoji}</span>
+      ${p.name}
+    </button>`
+  ).join('');
+
+  overlay.innerHTML = `
+    <div style="
+      background:rgba(28,25,23,0.95);border:1px solid rgba(245,158,11,0.15);
+      border-radius:1rem;padding:2rem 1.5rem;max-width:420px;width:100%;
+      max-height:90vh;overflow-y:auto;text-align:center;
+    ">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">🕵️</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;color:#fbbf24;margin-bottom:0.3rem;">QUESTIONARIO SEGRETO</h2>
+      <p style="color:#78716c;font-family:'JetBrains Mono',monospace;font-size:0.65rem;margin-bottom:0.8rem;">THE SOIMANS INTELLIGENCE AGENCY</p>
+      <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,0.3),transparent);margin:0.8rem 0;"></div>
+      <p style="color:#d6d3d1;font-size:0.9rem;margin-bottom:1.2rem;">${headerMsg}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:0.5rem;">
+        ${namesHtml}
+      </div>
+    </div>`;
+}
+
+function _qSelectIdentity(name) {
+  localStorage.setItem('anzio_username', name);
+  const overlay = document.getElementById('q-identity-overlay');
+  if (overlay) overlay.style.display = 'none';
+  document.body.style.overflow = '';
+  _autoSelectPerson(name);
+  showToast(`🌟 Benvenuto, ${name}! Dosarul tău te așteaptă.`);
+}
+
+function _autoSelectPerson(name) {
+  selectedPerson = OPERATIVES.find(p => p.name === name);
+  if (!selectedPerson) {
+    // Fallback to overlay selection
+    _showQIdentityOverlay('Nu te-am găsit în dosar... cine ești?');
+    return;
+  }
+
+  // Skip step-select, go directly to questionnaire
+  document.getElementById('step-select').classList.add('hidden');
+  document.getElementById('step-questions').classList.remove('hidden');
+
+  document.getElementById('qPersonTitle').textContent = `${selectedPerson.emoji} ${selectedPerson.name}`;
+  document.getElementById('qPersonSub').textContent = `Famiglia ${selectedPerson.family} • Dossier #${String(Math.floor(Math.random() * 9000) + 1000).padStart(4, '0')}`;
+  document.getElementById('qPersonalMsg').innerHTML = selectedPerson.msg;
+
+  // Reset form data
+  formData = { person: name, family: selectedPerson.family };
+  document.querySelectorAll('.q-opt').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.q-text').forEach(t => { t.value = ''; });
+  document.getElementById('alcoholLevel').value = 2;
+  updateSliderLabel(document.getElementById('alcoholLevel'), 'alcoholLabel');
+
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPersonGrid() {
+  // Legacy — kept for fallback but step-select is now hidden
+  const grid = document.getElementById('personGrid');
+  if (!grid) return;
+  const eligible = OPERATIVES.filter(p => p.name !== 'Medeea');
   grid.innerHTML = eligible.map(p => `
     <button type="button" class="person-btn" data-name="${p.name}" onclick="selectPerson('${p.name}')">
       <span class="person-emoji">${p.emoji}</span>
