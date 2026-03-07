@@ -4676,26 +4676,28 @@ function renderKinshipMap() {
         <span class="font-mono text-xs text-stone-600 tracking-wider">&#x1F9E0; MAPPA NEURALE FAMILIARE</span>
         <p class="text-stone-500 text-xs mt-1 italic">Il network piu complicato del Mediterraneo — 17 nodi, infinite connessioni, zero logica</p>
       </div>
-      <div class="neural-svg-container" id="neural-svg-container" style="position:relative;">
-        <div style="position:absolute;top:8px;right:8px;z-index:10;display:flex;flex-direction:column;gap:4px;">
-          <button onclick="zoomNeuralMap(1.2)" style="width:28px;height:28px;border-radius:6px;background:rgba(28,25,23,0.9);border:1px solid rgba(245,158,11,0.3);color:#fde68a;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Zoom In">+</button>
-          <button onclick="zoomNeuralMap(0.8)" style="width:28px;height:28px;border-radius:6px;background:rgba(28,25,23,0.9);border:1px solid rgba(245,158,11,0.3);color:#fde68a;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Zoom Out">−</button>
-          <button onclick="resetNeuralZoom()" style="width:28px;height:28px;border-radius:6px;background:rgba(28,25,23,0.9);border:1px solid rgba(245,158,11,0.3);color:#fde68a;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Reset">⟲</button>
+      <div class="neural-svg-container" id="neural-svg-container" style="position:relative;overflow:hidden;touch-action:none;">
+        <div id="neural-controls" style="position:absolute;top:8px;right:8px;z-index:20;display:flex;flex-direction:column;gap:4px;pointer-events:auto;">
+          <button onclick="zoomNeuralMap(1.3)" style="width:32px;height:32px;border-radius:6px;background:rgba(28,25,23,0.95);border:1px solid rgba(245,158,11,0.3);color:#fde68a;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;" title="Zoom In">+</button>
+          <button onclick="zoomNeuralMap(0.7)" style="width:32px;height:32px;border-radius:6px;background:rgba(28,25,23,0.95);border:1px solid rgba(245,158,11,0.3);color:#fde68a;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;" title="Zoom Out">−</button>
+          <button onclick="resetNeuralZoom()" style="width:32px;height:32px;border-radius:6px;background:rgba(28,25,23,0.95);border:1px solid rgba(245,158,11,0.3);color:#fde68a;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;" title="Reset">⟲</button>
         </div>
-        <svg class="neural-svg" id="neural-svg" viewBox="0 0 900 800" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="min-width:700px;">
-          <defs>
-            <filter id="neuralGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="blur"/>
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          ${svgGroups}
-          ${svgLines}
-          ${svgLabels}
-          ${svgNodes}
-          ${legend}
-          ${observations}
-        </svg>
+        <div id="neural-transform-layer" style="transform-origin:0 0;will-change:transform;">
+          <svg class="neural-svg" id="neural-svg" viewBox="0 0 900 800" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="min-width:700px;">
+            <defs>
+              <filter id="neuralGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            ${svgGroups}
+            ${svgLines}
+            ${svgLabels}
+            ${svgNodes}
+            ${legend}
+            ${observations}
+          </svg>
+        </div>
       </div>
       <div class="neural-stats-bar">
         <span>&#x1F1F7;&#x1F1F4; Romania: 8</span>
@@ -4714,101 +4716,172 @@ let neuralZoomLevel = 1;
 let neuralPanX = 0;
 let neuralPanY = 0;
 
-function zoomNeuralMap(factor) {
-  const svg = document.getElementById('neural-svg');
-  if (!svg) return;
+function zoomNeuralMap(factor, centerX, centerY) {
+  const layer = document.getElementById('neural-transform-layer');
+  if (!layer) return;
+  const oldZoom = neuralZoomLevel;
   neuralZoomLevel *= factor;
-  neuralZoomLevel = Math.max(0.5, Math.min(3, neuralZoomLevel));
+  neuralZoomLevel = Math.max(0.3, Math.min(5, neuralZoomLevel));
+  // If center point provided, zoom toward that point
+  if (centerX !== undefined && centerY !== undefined) {
+    neuralPanX = centerX - (centerX - neuralPanX) * (neuralZoomLevel / oldZoom);
+    neuralPanY = centerY - (centerY - neuralPanY) * (neuralZoomLevel / oldZoom);
+  }
   applyNeuralTransform();
 }
 function resetNeuralZoom() {
-  const svg = document.getElementById('neural-svg');
-  if (!svg) return;
+  const layer = document.getElementById('neural-transform-layer');
+  if (!layer) return;
   neuralZoomLevel = 1;
   neuralPanX = 0;
   neuralPanY = 0;
   applyNeuralTransform();
 }
 function applyNeuralTransform() {
-  const svg = document.getElementById('neural-svg');
-  if (!svg) return;
-  svg.style.transform = `translate(${neuralPanX}px, ${neuralPanY}px) scale(${neuralZoomLevel})`;
-  svg.style.transformOrigin = 'center center';
+  const layer = document.getElementById('neural-transform-layer');
+  if (!layer) return;
+  layer.style.transform = `translate(${neuralPanX}px, ${neuralPanY}px) scale(${neuralZoomLevel})`;
 }
 
 function initNeuralDrag() {
-  // Wait a bit for renderKinshipMap to have run
   setTimeout(() => {
     const container = document.getElementById('neural-svg-container');
     if (!container) return;
 
+    // --- Mouse drag (no modifier key needed) ---
     let isDragging = false;
+    let didDrag = false;
     let startX = 0, startY = 0;
     let startPanX = 0, startPanY = 0;
 
     container.addEventListener('mousedown', (e) => {
-      // Ctrl+Click or Space held or middle mouse to drag
-      if (e.ctrlKey || e.button === 1) {
-        e.preventDefault();
-        isDragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        startPanX = neuralPanX;
-        startPanY = neuralPanY;
-        container.style.cursor = 'grabbing';
-      }
+      if (e.button !== 0 && e.button !== 1) return; // left or middle
+      // Don't intercept clicks on the control buttons
+      if (e.target.closest('#neural-controls')) return;
+      e.preventDefault();
+      isDragging = true;
+      didDrag = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startPanX = neuralPanX;
+      startPanY = neuralPanY;
+      container.style.cursor = 'grabbing';
     });
 
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
       e.preventDefault();
-      neuralPanX = startPanX + (e.clientX - startX);
-      neuralPanY = startPanY + (e.clientY - startY);
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didDrag = true;
+      neuralPanX = startPanX + dx;
+      neuralPanY = startPanY + dy;
       applyNeuralTransform();
     });
 
     window.addEventListener('mouseup', () => {
       if (isDragging) {
         isDragging = false;
-        container.style.cursor = '';
+        container.style.cursor = 'grab';
       }
     });
 
-    // Touch support for mobile
+    container.style.cursor = 'grab';
+
+    // --- Touch: 1-finger drag + 2-finger pinch-to-zoom ---
+    let activeTouches = 0;
     let touchStartX = 0, touchStartY = 0;
     let touchStartPanX = 0, touchStartPanY = 0;
-    let isTouchDragging = false;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let pinchCenterX = 0, pinchCenterY = 0;
+
+    function getTouchDist(t) {
+      const dx = t[0].clientX - t[1].clientX;
+      const dy = t[0].clientY - t[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
 
     container.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 2) {
-        isTouchDragging = true;
-        touchStartX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        touchStartY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      if (e.target.closest('#neural-controls')) return;
+      activeTouches = e.touches.length;
+
+      if (activeTouches === 1) {
+        // 1-finger drag
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartPanX = neuralPanX;
+        touchStartPanY = neuralPanY;
+      } else if (activeTouches >= 2) {
+        // 2-finger pinch + pan
+        e.preventDefault();
+        pinchStartDist = getTouchDist(e.touches);
+        pinchStartZoom = neuralZoomLevel;
+        pinchCenterX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        pinchCenterY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        touchStartX = pinchCenterX;
+        touchStartY = pinchCenterY;
         touchStartPanX = neuralPanX;
         touchStartPanY = neuralPanY;
       }
-    }, { passive: true });
+    }, { passive: false });
 
     container.addEventListener('touchmove', (e) => {
-      if (!isTouchDragging || e.touches.length < 2) return;
-      const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-      const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-      neuralPanX = touchStartPanX + (cx - touchStartX);
-      neuralPanY = touchStartPanY + (cy - touchStartY);
-      applyNeuralTransform();
-    }, { passive: true });
+      if (e.target.closest('#neural-controls')) return;
+      activeTouches = e.touches.length;
 
-    container.addEventListener('touchend', () => {
-      isTouchDragging = false;
+      if (activeTouches === 1) {
+        // 1-finger drag
+        e.preventDefault();
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+        neuralPanX = touchStartPanX + dx;
+        neuralPanY = touchStartPanY + dy;
+        applyNeuralTransform();
+      } else if (activeTouches >= 2) {
+        // Pinch zoom + pan
+        e.preventDefault();
+        const newDist = getTouchDist(e.touches);
+        const scale = newDist / pinchStartDist;
+        const oldZoom = neuralZoomLevel;
+        neuralZoomLevel = Math.max(0.3, Math.min(5, pinchStartZoom * scale));
+
+        // Pan with the center of the two fingers
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+
+        // Get container rect for zoom centering
+        const rect = container.getBoundingClientRect();
+        const zoomPointX = cx - rect.left;
+        const zoomPointY = cy - rect.top;
+
+        // Adjust pan so zoom is centered on pinch midpoint
+        neuralPanX = touchStartPanX + (cx - touchStartX) + zoomPointX * (1 - neuralZoomLevel / pinchStartZoom);
+        neuralPanY = touchStartPanY + (cy - touchStartY) + zoomPointY * (1 - neuralZoomLevel / pinchStartZoom);
+
+        applyNeuralTransform();
+      }
+    }, { passive: false });
+
+    container.addEventListener('touchend', (e) => {
+      activeTouches = e.touches.length;
+      // If returning from 2-finger to 1-finger, re-anchor
+      if (activeTouches === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartPanX = neuralPanX;
+        touchStartPanY = neuralPanY;
+      }
     });
 
-    // Mouse wheel zoom
+    // --- Mouse wheel zoom (no Ctrl needed) ---
     container.addEventListener('wheel', (e) => {
-      if (e.ctrlKey) {
-        e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.1 : 0.9;
-        zoomNeuralMap(factor);
-      }
+      e.preventDefault();
+      const rect = container.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      zoomNeuralMap(factor, mouseX, mouseY);
     }, { passive: false });
   }, 500);
 }
