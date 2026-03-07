@@ -1603,16 +1603,13 @@ function switchHQTab(tabName) {
 // If Firebase is not configured, the app runs in offline/localStorage-only mode.
 
 const FIREBASE_CONFIG = {
-  // ── SETUP: paste your Firebase project config here ──
-  // Go to console.firebase.google.com → Create Project → Realtime Database → Create (Test mode)
-  // Then Project Settings → General → Your apps → Add web app → copy config
-  apiKey: '',
-  authDomain: '',
-  databaseURL: '',   // e.g. 'https://your-project-default-rtdb.europe-west1.firebasedatabase.app'
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
+  apiKey: 'AIzaSyDcFo1TVfVKldRd10M9KXZig4MRODlKl9U',
+  authDomain: 'lioran-airt-2c42c.firebaseapp.com',
+  databaseURL: 'https://lioran-airt-2c42c-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'lioran-airt-2c42c',
+  storageBucket: 'lioran-airt-2c42c.firebasestorage.app',
+  messagingSenderId: '865615722466',
+  appId: '1:865615722466:web:932ad3b7ebc942b8b02bbb'
 };
 
 const AnzioSync = {
