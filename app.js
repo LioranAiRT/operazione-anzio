@@ -4646,22 +4646,7 @@ function renderKinshipMap() {
   svgGroups += `<text x="450" y="452" text-anchor="middle" fill="#a855f7" opacity="0.25" font-size="8" font-family="'JetBrains Mono',monospace">RETEAUA COCHIORCA — 4 frati, 3 tari, 1 missione 🇮🇹🇬🇧�🇹</text>`;
 
   // Legend — bigger, more visible
-  const legend = `
-    <g transform="translate(30, 760)">
-      <rect x="-15" y="-18" width="460" height="32" rx="8" fill="rgba(28,25,23,0.85)" stroke="#44403c" stroke-width="0.5"/>
-      <text x="0" y="0" fill="#a8a29e" font-size="8" font-weight="700" font-family="'Space Grotesk',sans-serif">LEGENDA:</text>
-      <line x1="75" y1="-3" x2="105" y2="-3" stroke="#f43f5e" stroke-width="3" opacity="0.7"/>
-      <text x="110" y="0" fill="#d6d3d1" font-size="8">Cuplu</text>
-      <line x1="155" y1="-3" x2="185" y2="-3" stroke="#a855f7" stroke-width="2.5" stroke-dasharray="6,4" opacity="0.6"/>
-      <text x="190" y="0" fill="#d6d3d1" font-size="8">Frați</text>
-      <line x1="230" y1="-3" x2="260" y2="-3" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="2,5" opacity="0.5"/>
-      <text x="265" y="0" fill="#d6d3d1" font-size="8">Veri</text>
-      <line x1="298" y1="-3" x2="328" y2="-3" stroke="#a8a29e" stroke-width="2" opacity="0.5"/>
-      <text x="333" y="0" fill="#d6d3d1" font-size="8">Părinte→Copil</text>
-      <circle cx="420" cy="-3" r="4" fill="none" stroke="#44403c" stroke-width="1" stroke-dasharray="2,2" opacity="0.4"/>
-      <text x="428" y="0" fill="#78716c" font-size="7">Hub</text>
-    </g>
-  `;
+  // Legend moved to HTML below the SVG
 
   // Funny observations as floating labels
   const observations = `
@@ -4683,7 +4668,7 @@ function renderKinshipMap() {
           <button onclick="resetNeuralZoom()" style="width:32px;height:32px;border-radius:6px;background:rgba(28,25,23,0.95);border:1px solid rgba(245,158,11,0.3);color:#fde68a;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;" title="Reset">⟲</button>
         </div>
         <div id="neural-transform-layer" style="transform-origin:0 0;will-change:transform;">
-          <svg class="neural-svg" id="neural-svg" viewBox="0 0 900 800" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="min-width:700px;">
+          <svg class="neural-svg" id="neural-svg" viewBox="0 0 900 750" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <filter id="neuralGlow" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="4" result="blur"/>
@@ -4694,11 +4679,19 @@ function renderKinshipMap() {
             ${svgLines}
             ${svgLabels}
             ${svgNodes}
-            ${legend}
             ${observations}
           </svg>
         </div>
       </div>
+      <div class="neural-legend-bar">
+        <span style="color:#78716c;font-family:'Space Grotesk',sans-serif;font-size:0.6rem;font-weight:700;">LEGENDA:</span>
+        <span class="neural-legend-item"><span class="legend-line" style="background:#f43f5e;opacity:0.7;"></span> Cuplu</span>
+        <span class="neural-legend-item"><span class="legend-line" style="background:none;border-top:2.5px dashed #a855f7;opacity:0.7;"></span> Fra\u021bi</span>
+        <span class="neural-legend-item"><span class="legend-line" style="background:none;border-top:1.5px dotted #22d3ee;opacity:0.7;"></span> Veri</span>
+        <span class="neural-legend-item"><span class="legend-line" style="background:#a8a29e;opacity:0.6;"></span> P\u0103rinte\u2192Copil</span>
+        <span class="neural-legend-item"><span style="width:8px;height:8px;border-radius:50%;border:1.5px dashed #44403c;flex-shrink:0;"></span> Hub</span>
+      </div>
+      <div class="neural-hint">🔍 Pinch / scroll pentru zoom · Drag pentru pan · Butoane +/- în colț</div>
       <div class="neural-stats-bar">
         <span>&#x1F1F7;&#x1F1F4; Romania: 8</span>
         <span>&#x1F1EC;&#x1F1E7; UK: 4</span>
@@ -4718,15 +4711,20 @@ let neuralPanY = 0;
 
 function zoomNeuralMap(factor, centerX, centerY) {
   const layer = document.getElementById('neural-transform-layer');
-  if (!layer) return;
+  const container = document.getElementById('neural-svg-container');
+  if (!layer || !container) return;
   const oldZoom = neuralZoomLevel;
   neuralZoomLevel *= factor;
   neuralZoomLevel = Math.max(0.3, Math.min(5, neuralZoomLevel));
-  // If center point provided, zoom toward that point
-  if (centerX !== undefined && centerY !== undefined) {
-    neuralPanX = centerX - (centerX - neuralPanX) * (neuralZoomLevel / oldZoom);
-    neuralPanY = centerY - (centerY - neuralPanY) * (neuralZoomLevel / oldZoom);
+  // Default to container center if no zoom point specified
+  if (centerX === undefined || centerY === undefined) {
+    const rect = container.getBoundingClientRect();
+    centerX = rect.width / 2;
+    centerY = rect.height / 2;
   }
+  // Zoom toward the specified point
+  neuralPanX = centerX - (centerX - neuralPanX) * (neuralZoomLevel / oldZoom);
+  neuralPanY = centerY - (centerY - neuralPanY) * (neuralZoomLevel / oldZoom);
   applyNeuralTransform();
 }
 function resetNeuralZoom() {

@@ -1827,18 +1827,53 @@
     }
     .neural-svg-container {
       width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow: hidden;
+      touch-action: none;
       border: 1px solid rgba(245, 158, 11, 0.08);
       border-radius: 1rem;
       background: rgba(12, 10, 9, 0.5);
-      padding: 0.5rem;
+      padding: 0;
+      position: relative;
     }
     .neural-svg {
       width: 100%;
-      min-width: 600px;
       height: auto;
       display: block;
+    }
+    .neural-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0.75rem;
+      background: rgba(28, 25, 23, 0.9);
+      border-top: 1px solid rgba(68, 64, 60, 0.2);
+      border-radius: 0 0 1rem 1rem;
+    }
+    .neural-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: #a8a29e;
+      white-space: nowrap;
+    }
+    .neural-legend-item .legend-line {
+      width: 20px;
+      height: 3px;
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+    .neural-hint {
+      text-align: center;
+      padding: 0.4rem 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: #78716c;
+      background: rgba(28, 25, 23, 0.7);
+      border-top: 1px solid rgba(68, 64, 60, 0.15);
     }
     .neural-conn {
       transition: opacity 0.3s;
