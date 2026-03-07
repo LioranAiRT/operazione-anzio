@@ -1617,7 +1617,7 @@ const AnzioSync = {
   ready: false,
   _pushing: {},  // tracks keys currently being pushed to avoid echo
 
-  init() {
+  async init() {
     if (typeof firebase === 'undefined') {
       console.warn('[AnzioSync] Firebase SDK not loaded — offline mode');
       return;
@@ -1631,6 +1631,9 @@ const AnzioSync = {
       this.db = firebase.database();
       this.ready = true;
       console.log('[AnzioSync] Firebase connected ✓');
+      // Pull PINs first (critical for security), then rest of data
+      await this.pullPins();
+      console.log('[AnzioSync] PINs loaded ✓');
       this.pullAll().then(() => {
         this.listenAll();
         console.log('[AnzioSync] Real-time listeners active ✓');
@@ -1638,6 +1641,37 @@ const AnzioSync = {
     } catch (e) {
       console.error('[AnzioSync] Firebase init error:', e);
     }
+  },
+
+  async pullPins() {
+    if (!this.ready) return;
+    try {
+      const pinSnap = await this.db.ref('pins').once('value');
+      if (pinSnap.exists()) {
+        const pins = pinSnap.val();
+        Object.entries(pins).forEach(([name, pin]) => {
+          localStorage.setItem(`anzio_pin_${name}`, pin);
+        });
+      }
+    } catch (e) {
+      console.warn('[AnzioSync] Pull pins failed:', e);
+    }
+  },
+
+  // Check PIN against Firebase directly (fallback if localStorage missed it)
+  async checkPinFromCloud(name) {
+    if (!this.ready) return null;
+    try {
+      const snap = await this.db.ref('pins/' + name).once('value');
+      if (snap.exists()) {
+        const pin = snap.val();
+        localStorage.setItem(`anzio_pin_${name}`, pin); // cache locally
+        return pin;
+      }
+    } catch (e) {
+      console.warn('[AnzioSync] PIN cloud check failed:', e);
+    }
+    return null;
   },
 
   push(key, data) {
@@ -1667,18 +1701,7 @@ const AnzioSync = {
         console.warn(`[AnzioSync] Pull ${fbKey} failed:`, e);
       }
     }
-    // Pull PINs from Firebase → localStorage
-    try {
-      const pinSnap = await this.db.ref('pins').once('value');
-      if (pinSnap.exists()) {
-        const pins = pinSnap.val();
-        Object.entries(pins).forEach(([name, pin]) => {
-          localStorage.setItem(`anzio_pin_${name}`, pin);
-        });
-      }
-    } catch (e) {
-      console.warn('[AnzioSync] Pull pins failed:', e);
-    }
+    // PINs already pulled by pullPins() — skip here
     // Re-render all sections after pulling cloud data
     AnzioSync._reRenderAll();
   },
@@ -1970,14 +1993,19 @@ function _showNameSelection(message) {
     </div>`;
 }
 
-function _selectName(name) {
-  // Check if this name has a PIN set — must verify BEFORE storing username
-  const existingPin = localStorage.getItem(`anzio_pin_${name}`);
+async function _selectName(name) {
+  const person = PEOPLE.find(p => p.name === name);
+
+  // Check PIN locally first, then from Firebase as fallback
+  let existingPin = localStorage.getItem(`anzio_pin_${name}`);
+  if (!existingPin && AnzioSync.ready) {
+    existingPin = await AnzioSync.checkPinFromCloud(name);
+  }
+
   if (existingPin) {
-    // Store name temporarily so PIN challenge knows who to verify
+    // PIN protected — store name and require PIN verification
     localStorage.setItem('anzio_username', name);
     closeUserIdOverlay();
-    const person = PEOPLE.find(p => p.name === name);
     _showPinChallenge(name, person);
     return;
   }
@@ -1986,13 +2014,12 @@ function _selectName(name) {
   window._anzioSessionValid = true;
   _enforceSession(true);
   closeUserIdOverlay();
-  const person = PEOPLE.find(p => p.name === name);
   showToast(`🌟 Benvenuto, ${name}! ${person ? person.emoji : ''}`);
   _checkAdminVisibility();
   _showBroadcastBanner();
 }
 
-function _showSessionConfirm(name) {
+async function _showSessionConfirm(name) {
   const person = PEOPLE.find(p => p.name === name);
   if (!person) {
     // Name not found in PEOPLE list — ask to re-select
@@ -2002,8 +2029,10 @@ function _showSessionConfirm(name) {
   }
 
   // Check if user has a PIN set — if yes, ask for PIN instead
-  const pinKey = `anzio_pin_${name}`;
-  const storedPin = localStorage.getItem(pinKey);
+  let storedPin = localStorage.getItem(`anzio_pin_${name}`);
+  if (!storedPin && AnzioSync.ready) {
+    storedPin = await AnzioSync.checkPinFromCloud(name);
+  }
   if (storedPin) {
     _showPinChallenge(name, person);
     return;
@@ -2161,11 +2190,15 @@ function _showPinChallenge(name, person) {
   }, 100);
 }
 
-function _verifyPin(name) {
+async function _verifyPin(name) {
   const input = document.getElementById('pin-challenge-input');
   if (!input) return;
   const pin = input.value.trim();
-  const storedPin = localStorage.getItem(`anzio_pin_${name}`);
+  // Check PIN from localStorage first, then Firebase as source of truth
+  let storedPin = localStorage.getItem(`anzio_pin_${name}`);
+  if (!storedPin && AnzioSync.ready) {
+    storedPin = await AnzioSync.checkPinFromCloud(name);
+  }
   
   if (pin === storedPin) {
     _pinAttempts = 0;
@@ -4399,9 +4432,13 @@ function initFloatingMessages() {
 // ─── INIT ──────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
-  AnzioSync.init(); // Firebase sync — pull cloud data, start real-time listeners
   _enforceSession(false); // Hide content until authenticated
-  showUserIdentification();
+  // Init Firebase sync — wait for PINs to load before showing identity screen
+  AnzioSync.init().then(() => {
+    showUserIdentification();
+  }).catch(() => {
+    showUserIdentification();
+  });
   initCountdown();
   initWeather();
   initMainTabs();
