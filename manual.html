@@ -227,7 +227,7 @@
           📖 Manual de Utilizare
         </h1>
         <p class="text-stone-500 text-sm mt-2">Operazione Anzio — Missione 2026</p>
-        <p class="text-stone-600 text-xs mt-1 font-mono">Versiune: 1.0 • Ultima actualizare: Iunie 2025</p>
+        <p class="text-stone-600 text-xs mt-1 font-mono">Versiune: 2.0 • Ultima actualizare: Martie 2026</p>
       </div>
     </div>
 
@@ -382,6 +382,10 @@
         <h4 class="font-display font-bold text-amber-200 mb-1">💰 Buget</h4>
         <p>Tracker de buget comun. Poți adăuga cheltuieli în <span class="highlight">EUR, RON sau GBP</span> — 
            conversia se face automat (1 EUR = 5.09 RON, 1 GBP = 5.87 RON). Afișează totaluri pe categorii și per persoană.</p>
+        <p class="mt-1 text-stone-500 text-xs">
+          📱 <strong>Important:</strong> Datele de buget sunt salvate local, pe fiecare dispozitiv în parte. 
+          Cheltuielile adăugate pe telefon nu apar pe laptop și invers. Folosește <em>Export WhatsApp</em> pentru a partaja bugetul cu echipa.
+        </p>
       </div>
 
       <!-- Logistica -->
@@ -401,6 +405,7 @@
           <li>Manager propuneri (editare/ștergere)</li>
           <li>Vedere de ansamblu buget</li>
           <li>Sistem broadcast (mesaje pentru toți utilizatorii)</li>
+          <li><span class="highlight">Manager PIN</span> — resetare PIN pentru orice utilizator care și-a uitat parola</li>
           <li>Export date (JSON)</li>
           <li>Zona periculoasă (ștergere date)</li>
         </ul>
@@ -550,6 +555,7 @@
         <li>Datele <strong>sunt</strong> legate de browser-ul și dispozitivul curent</li>
         <li>Dacă schimbi browser-ul sau telefonul, trebuie să re-introduci datele</li>
         <li>Ștergerea istoricului browser-ului poate șterge și datele dashboard-ului</li>
+        <li><strong>Bugetul, notele, propunerile</strong> — toate sunt per-dispozitiv. Folosește <em>Export WhatsApp</em> pentru partajare</li>
       </ul>
       <p class="mt-2">
         <span class="highlight">Ce se salvează:</span> identitatea ta, planificatorul, notițele, propunerile, 
@@ -590,10 +596,16 @@
         <p class="text-stone-500 text-sm mb-3">Dacă nu ai șters cache-ul browser-ului, datele sunt încă acolo. Încearcă să deschizi din același browser.</p>
         
         <p class="font-bold text-stone-300 text-sm">Pot folosi site-ul pe mai multe dispozitive?</p>
-        <p class="text-stone-500 text-sm mb-3">Da, dar datele nu se sincronizează între dispozitive. Fiecare browser are propriile date.</p>
+        <p class="text-stone-500 text-sm mb-3">Da, dar datele nu se sincronizează între dispozitive. Fiecare browser are propriile date. Folosește Export WhatsApp pentru a partaja bugetul sau propunerile.</p>
         
         <p class="font-bold text-stone-300 text-sm">Am uitat PIN-ul. Ce fac?</p>
-        <p class="text-stone-500 text-sm mb-3">Contactează-l pe Paul — din panoul Admin poate vedea și gestiona sesiunile.</p>
+        <p class="text-stone-500 text-sm mb-3">Contactează-l pe Paul — din panoul Admin poate reseta PIN-ul oricărui utilizator. După resetare, la următoarea vizită poți seta un PIN nou.</p>
+        
+        <p class="font-bold text-stone-300 text-sm">Am setat PIN dar nu-l mai vreau. Îl pot scoate?</p>
+        <p class="text-stone-500 text-sm mb-3">Da — din ecranul de confirmare a identității, apasă pe „🔐 Setează Ac de Siguranță" și vei avea opțiunea să-l elimini. Sau cere-i lui Paul să-l reseteze din Admin.</p>
+        
+        <p class="font-bold text-stone-300 text-sm">De ce bugetul de pe telefon nu apare pe laptop?</p>
+        <p class="text-stone-500 text-sm mb-3">Datele sunt salvate local, pe fiecare dispozitiv în parte. Folosește butonul <em>Export WhatsApp</em> din secțiunea Buget pentru a trimite un rezumat pe grup.</p>
         
         <p class="font-bold text-stone-300 text-sm">Pot accesa site-ul fără internet?</p>
         <p class="text-stone-500 text-sm mb-3">Parțial — dacă l-ai instalat ca PWA și l-ai deschis cel puțin o dată, unele funcții funcționează offline.</p>
@@ -607,7 +619,7 @@
     <div class="text-center mt-10 mb-8">
       <a href="index.html" class="back-btn no-print">← Înapoi la Dashboard</a>
       <p class="text-stone-600 text-xs mt-6 font-mono">
-        OPERAZIONE ANZIO &bull; MANUAL DE UTILIZARE &bull; v1.0
+        OPERAZIONE ANZIO &bull; MANUAL DE UTILIZARE &bull; v2.0
       </p>
     </div>
 

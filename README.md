@@ -41,7 +41,7 @@ A fully themed, interactive vacation planning dashboard built as a spy-ops HQ. D
 - **🤡 Propuneri** — Activity proposal system with voting per day
 - **💰 Buget** — Shared budget tracker with EUR/RON/GBP conversion
 - **⚙️ Logistică** — Pre-departure checklist and logistics info
-- **🛡️ Admin** — Admin panel (restricted access) with stats, exports, broadcasts
+- **Admin** — Admin panel (restricted access) with stats, exports, broadcasts, PIN reset manager
 
 ### 📝 Questionnaire
 - Separate page for each family member to fill in preferences
@@ -50,8 +50,10 @@ A fully themed, interactive vacation planning dashboard built as a spy-ops HQ. D
 
 ### 🔐 Security
 - **Identity Confirmation** — returning users confirm their identity on each visit
-- **Optional PIN** — "Ac de Siguranță" PIN lock per user session
+- **Mandatory PIN Enforcement** — once a PIN ("Ac de Siguranță") is set, it becomes mandatory with no bypass paths; session is blocked until correct PIN is entered
+- **Session Enforcement** — main content is hidden (opacity-blocked) until authenticated; periodic checks prevent dev tools bypass
 - **Admin Access** — password-protected admin zone for dashboard owner
+- **Admin PIN Reset** — admin can reset any user's forgotten PIN from the admin panel
 - **Delete Protection** — destructive actions require a separate password
 
 ---
@@ -85,15 +87,17 @@ A fully themed, interactive vacation planning dashboard built as a spy-ops HQ. D
 
 ```
 operazione-anzio/
-├── index.html          # Main dashboard (~3000 lines)
-├── app.js              # Application logic (~4500 lines)
-├── questionario.html   # Questionnaire page
-├── manual.html         # User manual
-├── sw.js               # Service Worker (PWA)
-├── manifest.json       # PWA manifest
-├── vercel.json         # Vercel routing config
-├── favicon.svg         # App icon
-└── Context/            # Planning documents & context files
+├── index.html              # Main dashboard (~3080 lines)
+├── app.js                  # Application logic (~4660 lines)
+├── questionario.html       # Questionnaire page (~1030 lines)
+├── manual.html             # User manual (full version)
+├── manual-whatsapp.html    # User manual (WhatsApp-friendly compact version)
+├── sw.js                   # Service Worker (PWA)
+├── manifest.json           # PWA manifest
+├── vercel.json             # Vercel routing config
+├── favicon.svg             # App icon
+├── README.md               # This file
+└── Context/                # Planning documents & context files
 ```
 
 ---
@@ -136,6 +140,10 @@ All data is stored in the browser's `localStorage`:
 | `anzio_budget` | Budget entries |
 | `anzio_checklist` | Logistics checklist |
 | `anzio_questionnaire` | Questionnaire responses |
+| `anzio_admin_broadcasts` | Admin broadcast messages |
+| `anzio_broadcast_dismissed` | Dismissed broadcast IDs |
+
+> **Note:** All data is per-device/per-browser. Data entered on one device does not sync to another. Use the Export/WhatsApp features to share data across devices.
 
 ---
 
@@ -166,5 +174,6 @@ This is a personal family project. Not intended for public use or distribution.
 
 <p align="center">
   <em>Construit cu 🤌 by The de Soimans Intelligence Agency</em><br>
-  <em>Powered by ☕ espresso & 🍷 wine</em>
+  <em>Powered by ☕ espresso & 🍷 wine</em><br>
+  <em>Last updated: March 2026 • v2.0</em>
 </p>
